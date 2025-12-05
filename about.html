@@ -1,0 +1,3724 @@
+<script type="text/javascript">
+    var ico = $('<i class="fa-caret-right"></i>');
+    $('nav#menu li:has(ul) > a').append(ico);
+
+    $('nav#menu li:has(ul)').on('click', function() {
+        $(this).toggleClass('open');
+    });
+
+    $('a#toggle').on('click', function(e) {
+        $('html').toggleClass('open-menu');
+        return false;
+    });
+
+    $('div#overlay').on('click', function() {
+        $('html').removeClass('open-menu');
+    });
+</script>
+
+<script>
+    $(".alphaonly").bind("keyup blur", function() {
+        var node = $(this);
+        node.val(node.val().replace(/[^a-z A-Z]/g, ""));
+    });
+</script>
+
+<script>
+    function launch_toast() {
+        var x = document.getElementById("toast")
+        x.className = "show";
+        setTimeout(function() {
+            x.className = x.className.replace("show", "");
+        }, 5000);
+    }
+
+    function clear_enquiry() {
+        $("#name").val('');
+        $("#email").val('');
+        $("#mobile").val('');
+    }
+</script>
+
+
+
+<script>
+    function sendEnquiry(e) {
+        e.preventDefault();
+        console.log("The sendenquiry is called")
+        const name = $("#name").val();
+        const email = $("#email").val();
+        const mobile = $("#mobile").val();
+        if (!document.getElementById("name").value) {
+            $('#nameP').css('border', '1px solid red');
+            return $("#supnameerror").removeClass("d-none")
+        } else $("#supnameerror").addClass("d-none");
+        $('#nameP').css('border', "none");
+
+        let emailid = document.getElementById("email").value;
+        if (!emailid || !emailid.match(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/gi)) {
+            $('#emailP').css('border', '1px solid red');
+            return $("#emailerror").removeClass("d-none")
+        } else $("#emailerror").addClass("d-none");
+        $('#emailP').css('border', "none");
+
+        let mobileValueGet = document.getElementById("mobile").value;
+        if (!mobileValueGet || mobileValueGet.length != 10 || !mobileValueGet.match(/^[6-9]\d{9}$/gi)) {
+            $('#mobileP').css('border', '1px solid red');
+            return $("#mobileerror").removeClass("d-none")
+        } else $("#mobileerror").addClass("d-none");
+        $('#mobileP').css('border', "none");
+
+        var postObj = {
+            name: name,
+            email: email,
+            mobile: mobile
+        }
+
+        $.ajax({
+            type: "POST",
+            url: "https://prod.credenc.com/v2/getenquiry",
+            data: JSON.stringify(postObj),
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                "Authorization": "Brearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoiRmluYW5jZSBQZWVyIiwidXNlcklkIjo1MjYyLCJzb3VyY2UiOiJGaW5hbmNlIiwic3ViU291cmNlIjoiRmluYW5jZSBQZWVyIiwiaWF0IjoxNjMzNTAxMzg4fQ.Sblkad9bIJFBz4HI1SONQGetrsins8WXtdHRaO5v-eY",
+            },
+            success: function(msg) {
+
+
+
+                console.log("This is called");
+
+                if (msg) {
+                    // showToast('This a very example toast. Cool, right?');
+                    clear_enquiry()
+                    launch_toast()
+                }
+            }
+        });
+    }
+</script>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.4.0.min.js"></script>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        var itemsMainDiv = ('.MultiCarousel');
+        var itemsDiv = ('.MultiCarousel-inner');
+        var itemWidth = "";
+
+        $('.leftLst, .rightLst').click(function() {
+            var condition = $(this).hasClass("leftLst");
+            if (condition)
+                click(0, this);
+            else
+                click(1, this)
+        });
+
+        ResCarouselSize();
+
+
+
+
+        $(window).resize(function() {
+            ResCarouselSize();
+        });
+
+        //this function define the size of the items
+        function ResCarouselSize() {
+            var incno = 0;
+            var dataItems = ("data-items");
+            var itemClass = ('.item');
+            var id = 0;
+            var btnParentSb = '';
+            var itemsSplit = '';
+            var sampwidth = $(itemsMainDiv).width();
+            var bodyWidth = $('body').width();
+            $(itemsDiv).each(function() {
+                id = id + 1;
+                var itemNumbers = $(this).find(itemClass).length;
+                btnParentSb = $(this).parent().attr(dataItems);
+                itemsSplit = btnParentSb.split(',');
+                $(this).parent().attr("id", "MultiCarousel" + id);
+
+
+                if (bodyWidth >= 1200) {
+                    incno = itemsSplit[3];
+                    itemWidth = sampwidth / incno;
+                } else if (bodyWidth >= 992) {
+                    incno = itemsSplit[2];
+                    itemWidth = sampwidth / incno;
+                } else if (bodyWidth >= 768) {
+                    incno = itemsSplit[1];
+                    itemWidth = sampwidth / incno;
+                } else {
+                    incno = itemsSplit[0];
+                    itemWidth = sampwidth / incno;
+                }
+                $(this).css({
+                    'transform': 'translateX(0px)',
+                    'width': itemWidth * itemNumbers
+                });
+                $(this).find(itemClass).each(function() {
+                    $(this).outerWidth(itemWidth);
+                });
+
+                $(".leftLst").addClass("over");
+                $(".rightLst").removeClass("over");
+
+            });
+        }
+
+
+        //this function used to move the items
+        function ResCarousel(e, el, s) {
+            var leftBtn = ('.leftLst');
+            var rightBtn = ('.rightLst');
+            var translateXval = '';
+            var divStyle = $(el + ' ' + itemsDiv).css('transform');
+            var values = divStyle.match(/-?[\d\.]+/g);
+            var xds = Math.abs(values[4]);
+            if (e == 0) {
+                translateXval = parseInt(xds) - parseInt(itemWidth * s);
+                $(el + ' ' + rightBtn).removeClass("over");
+
+                if (translateXval <= itemWidth / 2) {
+                    translateXval = 0;
+                    $(el + ' ' + leftBtn).addClass("over");
+                }
+            } else if (e == 1) {
+                var itemsCondition = $(el).find(itemsDiv).width() - $(el).width();
+                translateXval = parseInt(xds) + parseInt(itemWidth * s);
+                $(el + ' ' + leftBtn).removeClass("over");
+
+                if (translateXval >= itemsCondition - itemWidth / 2) {
+                    translateXval = itemsCondition;
+                    $(el + ' ' + rightBtn).addClass("over");
+                }
+            }
+            $(el + ' ' + itemsDiv).css('transform', 'translateX(' + -translateXval + 'px)');
+        }
+
+        //It is used to get some elements from btn
+        function click(ell, ee) {
+            var Parent = "#" + $(ee).parent().attr("id");
+            var slide = $(Parent).attr("data-slide");
+            ResCarousel(ell, Parent, slide);
+        }
+
+    });
+</script>
+
+<!-- jtoast Js -->
+<script src="js/jtoast.js.html"></script>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('.responsiveSlider').slick({
+            dots: false,
+            infinite: false,
+            speed: 300,
+            slidesToShow: 5,
+            slidesToScroll: 5,
+            responsive: [{
+                    breakpoint: 1024,
+                    settings: {
+                        slidesToShow: 3,
+                        slidesToScroll: 3,
+                        infinite: false,
+                        dots: false
+                    }
+                },
+                {
+                    breakpoint: 600,
+                    settings: {
+                        slidesToShow: 2,
+                        slidesToScroll: 2
+                    }
+                },
+                {
+                    breakpoint: 480,
+                    settings: {
+                        slidesToShow: 1.5,
+                        slidesToScroll: 1,
+                    }
+                }
+                // You can unslick at a given breakpoint now by adding:
+                // settings: "unslick"
+                // instead of a settings object
+            ]
+        })
+    });
+</script>
+
+<style>
+    .car-nav {
+        background: none !important;
+        border: none;
+    }
+
+    .imageTransition {
+        width: 100% !important;
+    }
+
+    :root {
+        --black-color: #11101d;
+        --white-color: #fff;
+        --sky-color: #E4E9F7;
+        --light-black: #1d1b31;
+        --grey-bg: #fafafa;
+    }
+
+    body {
+        position: relative;
+        min-height: 100vh;
+        width: 100%;
+        font-size: 16px;
+        overflow-y: scroll;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    ::selection {
+        color: var(--white-color);
+        background: var(--black-color);
+    }
+
+    article,
+    aside,
+    details,
+    figcaption,
+    figure,
+    footer,
+    header,
+    hgroup,
+    main,
+    menu,
+    nav,
+    section,
+    summary {
+        display: block;
+    }
+
+    .inq_form_Btn button:hover {
+
+        background: linear-gradient(to right, #9933CC, #33CCCC);
+        opacity: 0.8;
+        transition: 0.3s;
+        border-radius: 35px;
+    }
+
+    .maincontent {
+        text-align: justify;
+        text-justify: inter-word;
+    }
+
+    ul,
+    li {
+        list-style: none;
+    }
+
+    h1,
+    h2,
+    h3 {
+        margin: 0 0 10px;
+    }
+
+    p {
+        margin: 0;
+        padding: 0 0 10px;
+        line-height: 1;
+    }
+
+    a {
+        text-decoration: none;
+    }
+
+    img {
+        /* max-width: 100%; */
+        height: auto;
+    }
+
+
+    /*========== menu =============*/
+    div#overlay {
+        display: none;
+    }
+
+    a#toggle {
+        position: fixed;
+        top: 37px;
+        left: 0px;
+        z-index: 999;
+        width: 47px;
+        height: 35px;
+        background-color: #3ab54a;
+        text-align: center;
+        color: #fff;
+        display: none;
+        transition: all ease-out 0.3s;
+    }
+
+    a#toggle i {
+        position: relative;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    main#content {
+        padding: 80px 0 0 0;
+    }
+
+    #menu {
+        text-align: center;
+        transition: all ease-out 0.3s;
+    }
+
+    #menu a {
+        color: white;
+    }
+
+    #menu ul {
+        margin: 0;
+        padding: 0;
+        background-color: #fff;
+    }
+
+    #menu ul li {
+        display: inline-block;
+        position: relative;
+        border-bottom: none;
+    }
+
+    #menu ul li>a,
+    #menu ul li>span {
+        cursor: pointer;
+        display: inline-block;
+        padding: 14px 15px;
+        margin: 0;
+        color: #474747;
+        font-size: 16px;
+        font-family: "exo_2regular", sans-serif;
+        text-transform: uppercase;
+    }
+
+    #menu ul li>a>i {
+        margin-left: 15px;
+        transition: all ease-out 0.3s;
+        -webkit-transition: all ease-out 0.1s;
+        display: none;
+    }
+
+    #menu ul li ul {
+        display: none;
+        position: absolute;
+        top: 50px;
+        width: 245px;
+        text-align: left;
+        border-top: 3px solid #3ab54a;
+        left: 50%;
+        margin-left: -123px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .15);
+        -webkit-box-shadow: 0 1px 2px rgba(0, 0, 0, .15);
+        z-index: 9;
+    }
+
+    #menu ul li ul:before {
+        display: none;
+    }
+
+    #menu ul li ul li {
+        display: block;
+        border-bottom: 1px solid #eee;
+    }
+
+    #menu ul li ul li:last-child {
+        border-bottom: 0px none;
+    }
+
+    #menu ul li ul li a {
+        display: block;
+        font-size: 14px;
+        padding: 15px;
+        margin: 0;
+        line-height: 1;
+    }
+
+    #menu ul li .viewbtn {
+        background: #f8f8f8;
+        color: #3ab54a;
+    }
+
+    #menu ul li:hover>a,
+    #menu ul li:hover>span {
+        color: #3ab54a;
+    }
+
+    #menu ul li>span>i {
+        transform: rotateZ(90deg);
+    }
+
+    #menu ul li:hover ul {
+        display: block;
+    }
+
+
+
+    @media  screen and (max-width: 767px) {
+        a#toggle {
+            display: block;
+        }
+
+        [data-type=css-carousel] ul li {
+            width: 230px !important;
+        }
+
+        main#content {
+            margin-top: 0px;
+            transition: all ease-out 0.3s;
+        }
+
+        #menu {
+            position: fixed;
+            width: 250px;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+            overflow-y: auto;
+            background-color: #fff;
+            transform: translateX(-250px);
+        }
+
+        #menu ul {
+            text-align: left;
+            background-color: transparent;
+        }
+
+        #menu ul li {
+            display: block;
+            border-bottom: 1px solid #eee;
+        }
+
+        #menu ul li a,
+        #menu ul li span {
+            display: block;
+        }
+
+        #menu ul li a>i,
+        #menu ul li span>i {
+            float: right;
+            display: block;
+        }
+
+        #menu ul li ul {
+            display: none;
+            position: static;
+            width: 100%;
+            background-color: #f8f8f8;
+            margin: 0px;
+            left: 0;
+            top: 0px;
+            border-top: 1px solid #3ab54a;
+        }
+
+        #menu ul li:hover>ul {
+            display: none;
+        }
+
+        #menu ul li:hover>a>i,
+        #menu ul li:hover>span>i {
+            transform: rotateZ(0);
+        }
+
+        #menu ul li.open>a {
+            background-color: #fff;
+            color: #3ab54a;
+            margin: 0px;
+        }
+
+        #menu ul li span>i {
+            transform: rotateZ(0deg);
+        }
+
+        #menu ul li.open>span>i {
+            transform: rotateZ(90deg);
+        }
+
+        #menu ul li.open>ul {
+            display: block;
+        }
+
+        div#overlay {
+            display: block;
+            visibility: hidden;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            transition: all ease-out 0.3s;
+            z-index: 1;
+            opacity: 0;
+        }
+
+        html.open-menu {
+            overflow: hidden;
+        }
+
+        html.open-menu div#overlay {
+            visibility: visible;
+            opacity: 1;
+            width: calc(-150%);
+            left: 250px;
+        }
+
+        html.open-menu a#toggle,
+        html.open-menu main#content {
+            transform: translateX(250px);
+        }
+
+        html.open-menu nav#menu {
+            z-index: 99;
+            transform: translateX(0);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, .15);
+            -webkit-box-shadow: 0 2px 5px rgba(0, 0, 0, .15);
+        }
+
+
+        .team-padding_class {
+            padding: 20px;
+        }
+
+        .error_message_div {
+            width: 100%;
+            text-align: center;
+        }
+
+        .whyChoose_icons {
+            margin: 0px !important;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            flex-flow: row !important;
+            flex-wrap: wrap !important;
+        }
+
+        .errorMessages {
+            color: #FF4500;
+            align-items: center;
+        }
+
+        .card {
+            width: 140px !important;
+            margin-left: 10px !important;
+            margin-right: 10px !important;
+            margin-bottom: 20px !important;
+        }
+
+        .home-banner-image {
+            margin-top: 0px !important;
+        }
+
+        .ceo_photo img {
+            width: 100%;
+        }
+    }
+
+    /*=============== menu end ===============*/
+
+    .header-top {
+        text-align: center;
+        padding: 5px 0;
+        background-color: #e9e9e9;
+    }
+
+    .header-top p {
+        font-size: 12px;
+        font-weight: 300;
+        margin: 0;
+        padding: 0;
+    }
+
+    .top_navbar {
+        background: #555;
+    }
+
+    .cred_container {
+        width: 100%;
+        margin: 0;
+    }
+
+    .cred_row {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .cred_content {
+        margin: 0;
+        padding: 0 10px;
+    }
+
+    .cred_content h1 {
+        font-size: 2rem;
+        font-weight: 500;
+        color: #474747;
+        text-align: center;
+        line-height: 1.2;
+        margin: 20px 0 25px;
+    }
+
+    .cred_content h1 span {
+        font-size: 14px;
+        color: #9933CC;
+        display: block;
+    }
+
+    .cred_content p {
+        color: #555;
+        font-size: 16px;
+        font-weight: 300;
+        padding: 0 0 15px;
+        line-height: 1.5;
+    }
+
+    .cred_why_choose_us,
+    .abtPage_OurTeam,
+    .abtPage_StaytheKnow {
+        margin: 50px 0;
+        padding: 0;
+    }
+
+    .abtPage_heading {
+        font-size: 2rem;
+        font-weight: 500;
+        color: #474747;
+        text-align: center;
+        line-height: 1.2;
+        margin: 20px 0 25px;
+    }
+
+    .subheading {
+        font-size: 14px;
+        color: #9933CC;
+        display: block;
+    }
+
+    .whyChoose_icons {
+        margin: 2rem 0;
+        padding: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-flow: column;
+    }
+
+    .whyChoose_icons li {
+        display: inline-block;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        text-align: center;
+        margin-right: 0;
+    }
+
+    .whyChoose_icons li:last-child {
+        margin-right: 0px;
+    }
+
+    .whyChoose_icons .whychoose_icontxt {
+        font-size: 16px;
+        font-weight: 400;
+        color: #9933CC;
+        text-align: center;
+        font-style: italic;
+        padding: 15px;
+        line-height: 1.3;
+    }
+
+    .founder_section {
+        margin: 0;
+        padding: 0;
+        color: #FFF;
+        background-color: #9933CC;
+        background-image: linear-gradient(to right, #9933CC, #33CCCC);
+    }
+
+    .ceo_founderBox {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-flow: column;
+    }
+
+    .ceo_txt {
+        display: inline-block;
+        margin: 0;
+        padding: 20px 10px 0;
+        width: 100%;
+    }
+
+    .ceo_txt h3 {
+        color: #FFF;
+        font-size: 26px;
+        font-weight: 300;
+    }
+
+    .ceo_txt p {
+        font-size: 14px;
+        font-weight: 400;
+        color: #fff;
+    }
+
+    .ceo_txt p span {
+        display: block;
+        font-weight: 200;
+        font-style: italic;
+    }
+
+    .ceo_photo {
+        display: inline-block;
+        margin: 40px 0 0px;
+        padding: 0;
+    }
+
+    [data-type=css-carousel]::-webkit-scrollbar {
+        display: none;
+    }
+
+    [data-type=css-carousel] ul {
+        scroll-snap-type: x mandatory;
+        overflow-x: scroll !important;
+        overflow-y: hidden !important;
+        display: block !important;
+        align-items: center !important;
+        -webkit-overflow-scrolling: touch;
+        white-space: nowrap;
+    }
+
+    [data-type=css-carousel] ul li {
+        scroll-snap-align: center;
+        width: 100%;
+        display: inline-block;
+        float: none;
+        vertical-align: top;
+    }
+
+    [data-autofit] {
+        overflow: hidden;
+        width: 100%;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: 50% 50%;
+    }
+
+    [data-autofit] img {
+        width: auto;
+        max-width: none;
+    }
+
+    .pos_relative {
+        position: relative;
+    }
+
+    .abtPage_OurTeam {
+        padding: 0;
+    }
+
+    .ourteam_List {
+        margin: 0;
+        overflow: visible !important;
+        display: flex;
+    }
+
+    .ourteam_List li {
+        padding: 1px 10px;
+        flex: none;
+        scroll-snap-align: inherit;
+    }
+
+    .ourteam_List .abtpage_card {
+        position: relative;
+        width: 100%;
+        background: #FFF;
+        border-radius: 2px;
+        box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+        padding: 0;
+    }
+
+    [data-type-autofit=height] .abtpage_card {
+        margin-bottom: 3px !important;
+    }
+
+    .abtpage_card {
+        box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+        transition: 0.3s;
+    }
+
+    .abtpage_card:hover {
+        box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .ourteam_List .abtpage_card img {
+        display: block;
+        width: 100%;
+    }
+
+    ._cardAction {
+        padding: 13px 16px 0px;
+        text-align: center;
+        height: 78px;
+        margin-bottom: 15px;
+    }
+
+    ._cardAction h4 {
+        font-size: 13px;
+        color: #333;
+    }
+
+    ._cardAction p {
+        font-size: 12px;
+        font-weight: 300;
+        color: #9933CC;
+    }
+
+    .abtPage_StaytheKnow {
+        padding: 0;
+    }
+
+    .abtPage_StaytheKnow .inq_form {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-flow: column;
+    }
+
+    .abtPage_StaytheKnow .inq_form_bg {
+        width: 100%;
+        background: #EBEBEB;
+    }
+
+    .abtPage_StaytheKnow .inq_form_inputBx {
+        width: 100%;
+        display: inline-block;
+        border-right: 0px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .abtPage_StaytheKnow .inq_form_inputBx:last-child {
+        border-right: 0px;
+    }
+
+    .abtPage_StaytheKnow .inq_form_inputBx input {
+        width: 100%;
+        height: 100%;
+        border: 0px none;
+        outline: none;
+        background: transparent;
+        padding-left: 25px;
+    }
+
+
+    .inq_form_Btn {
+        width: 162px;
+        display: inline-block;
+        margin: 0;
+        padding: 0;
+    }
+
+
+
+
+    @media  screen and (min-width: 767px) {
+
+        .cred_container {
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        [data-type-autofit=height] [data-autofit] {
+            height: 194px !important;
+        }
+
+        .ourteam_List li {
+            width: 20% !important;
+        }
+
+
+
+        .cred_content {
+            margin: 0;
+            padding: 0 30px;
+        }
+
+        .ceo_founderBox {
+            flex-flow: row;
+        }
+
+        .ceo_txt {
+            display: inline-block;
+            margin: 30;
+            padding: 0;
+            /* width: 361px; */
+        }
+
+        .abtPage_heading {
+            font-size: 3rem;
+            font-weight: 500;
+            color: #474747;
+            text-align: center;
+            line-height: 1.2;
+            margin: 20px 0 25px;
+        }
+
+        .subheading {
+            font-size: 20px;
+            color: #9933CC;
+            display: block;
+        }
+
+        .cred_content h1 {
+            font-size: 3rem;
+            font-weight: 500;
+            color: #474747;
+            text-align: center;
+            line-height: 1.2;
+            margin: 20px 0 25px;
+        }
+
+        .cred_content h1 span {
+            font-size: 20px;
+            color: #9933CC;
+            display: block;
+        }
+
+        .whyChoose_icons {
+            margin: 3rem 0;
+            padding: 0;
+            flex-flow: row;
+        }
+
+
+
+        .abtPage_StaytheKnow .inq_form {
+            gap: 50px;
+            flex-flow: row;
+        }
+
+        .abtPage_StaytheKnow .inq_form_inputBx {
+            width: 33%;
+            display: inline-block;
+            border-right: 1px solid rgba(0, 0, 0, .15);
+            border-bottom: 0;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+    }
+
+    @media  screen and (min-width: 1280px) {
+        .cred_container {
+            width: 1280px;
+            margin: 0 auto;
+        }
+    }
+</style>
+
+<style>
+    .card {
+        box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+        transition: 0.3s;
+        width: 165px;
+        height: 185px;
+        padding-top: 14px;
+        margin-bottom: 10px;
+    }
+
+    .card:hover {
+        box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .container {
+        padding: 2px 16px;
+        margin-top: 10px;
+    }
+
+    .home-banner-image {
+        margin-top: -150px;
+        width: 100%;
+    }
+
+    .errorMessages {
+        color: #FF4500;
+        align-items: center;
+    }
+
+    .arrow-icon {
+        height: 12px;
+        margin-left: 10px;
+    }
+
+    .thanks-enquiry {
+        font-weight: bold;
+        font-size: 18px;
+    }
+
+
+    .slick-initialized .slick-slide {
+        margin: 0px 10px !important;
+    }
+
+    .slick-prev,
+    .slick-next {
+        font-size: 0;
+        line-height: 0;
+        position: absolute;
+        top: 50%;
+        display: block;
+        padding: 0;
+        -webkit-transform: translate(0, -50%);
+        -ms-transform: translate(0, -50%);
+        transform: translate(0, -50%);
+        cursor: pointer;
+        color: transparent;
+        border: none;
+        outline: none;
+        background: transparent;
+        width: 14px !important;
+    }
+
+    .slick-next:before {
+        content: '';
+    }
+
+    .slick-prev:before,
+    .slick-next:before {
+        font-family: 'slick';
+        font-size: 20px;
+        line-height: 1;
+        opacity: .75;
+        color: transparent !important;
+        width: 50px;
+        height: 50px;
+        display: inline-block;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    .slick-slide {
+        height: auto !important;
+    }
+
+    .slick-prev {
+        left: 2px !important;
+        z-index: 10;
+        /* transform: rotate(180deg) !important; */
+        background: url('assets/images/left-arrow.png') !important;
+    }
+
+    .slick-next {
+        right: 40px !important;
+    }
+</style>
+
+<style>
+    .MultiCarousel {
+        float: left;
+        overflow: hidden;
+        padding: 15px;
+        width: 100%;
+        position: relative;
+    }
+
+    .MultiCarousel .MultiCarousel-inner {
+        transition: 1s ease all;
+        float: left;
+    }
+
+    .MultiCarousel .MultiCarousel-inner .item {
+        float: left;
+    }
+
+    .MultiCarousel .MultiCarousel-inner .item>div {
+        text-align: center;
+        margin: 10px;
+        background: #fff;
+        color: #666;
+    }
+
+    .MultiCarousel .leftLst,
+    .MultiCarousel .rightLst {
+        position: absolute;
+        border-radius: 50%;
+        top: calc(50% - 20px);
+    }
+
+    .MultiCarousel .leftLst {
+        left: 0;
+    }
+
+    .MultiCarousel .rightLst {
+        right: 0;
+    }
+
+    .MultiCarousel .leftLst.over,
+    .MultiCarousel .rightLst.over {
+        pointer-events: none;
+        background: #ccc;
+    }
+
+
+    /* Arrows */
+    .slick-prev,
+    .slick-next {
+        font-size: 0;
+        line-height: 0;
+        position: absolute;
+        top: 32%;
+        display: block;
+        padding: 0;
+        -webkit-transform: translate(0, -40%);
+        -ms-transform: translate(0, -40%);
+        transform: translate(0, -40%);
+
+        cursor: pointer;
+
+        color: transparent;
+        border: none;
+        outline: none;
+        background: transparent;
+    }
+
+    .slick-prev:hover,
+    .slick-prev:focus,
+    .slick-next:hover,
+    .slick-next:focus {
+        color: transparent;
+        outline: none;
+        background: transparent;
+    }
+
+    .slick-prev:hover:before,
+    .slick-prev:focus:before,
+    .slick-next:hover:before,
+    .slick-next:focus:before {
+        opacity: 1;
+    }
+
+    .slick-prev.slick-disabled:before,
+    .slick-next.slick-disabled:before {
+        opacity: .25;
+    }
+
+    .slick-prev:before,
+    .slick-next:before {
+        font-family: 'slick';
+        font-size: 20px;
+        line-height: 1;
+
+        opacity: 1;
+        color: white;
+
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    .slick-next:before {
+        background: url('assets/images/right-arrow.png');
+    }
+
+    .slick-prev:before {
+        background: url('assets/images/left-arrow.png');
+    }
+
+
+
+    .slick-prev {
+        left: -25px;
+    }
+
+    [dir='rtl'] .slick-prev {
+        right: -25px;
+        left: auto;
+    }
+
+    .slick-prev:before {
+        content: '';
+    }
+
+    [dir='rtl'] .slick-prev:before {
+        content: '';
+    }
+
+    .slick-next {
+        right: -25px;
+    }
+
+    [dir='rtl'] .slick-next {
+        right: auto;
+        left: -25px;
+    }
+
+    .slick-next:before {
+        content: '';
+    }
+
+    [dir='rtl'] .slick-next:before {
+        content: '';
+    }
+
+    /* Dots */
+    .slick-dotted.slick-slider {
+        margin-bottom: 30px;
+    }
+
+    .slick-dots {
+        position: absolute;
+        bottom: -25px;
+
+        display: block;
+
+        width: 100%;
+        padding: 0;
+        margin: 0;
+
+        list-style: none;
+
+        text-align: center;
+    }
+
+    .slick-dots li {
+        position: relative;
+
+        display: inline-block;
+        margin: 0 5px;
+        padding: 0;
+
+        cursor: pointer;
+    }
+
+    .slick-dots li button {
+        font-size: 0;
+        line-height: 0;
+
+        display: block;
+        padding: 5px;
+
+        cursor: pointer;
+
+        color: transparent;
+        border: 0;
+        outline: none;
+        background: transparent;
+    }
+
+    .slick-dots li button:hover,
+    .slick-dots li button:focus {
+        outline: none;
+    }
+
+    .slick-dots li button:hover:before,
+    .slick-dots li button:focus:before {
+        opacity: 1;
+    }
+
+    .slick-dots li button:before {
+        font-family: 'slick';
+        font-size: 6px;
+        line-height: 20px;
+
+        position: absolute;
+        top: 0;
+        left: 0;
+
+        content: '•';
+        text-align: center;
+
+        opacity: .25;
+        color: black;
+
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    .slick-dots li.slick-active button:before {
+        opacity: .75;
+        color: black;
+    }
+
+    .AdditionalOfferings a {
+        color: #006BE6 !important;
+    }
+</style>
+<!doctype html>
+<html lang="en">
+  <head>
+  <link rel="stylesheet" type="text/css" href="css/MainStyle_update.css">
+  <!-- <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/> -->
+  <link rel="stylesheet" type="text/css" href="css/slick.css">
+
+
+  <link rel="manifest" href="manifest.json">
+  
+        <script src="https://www.googleoptimize.com/optimize.js?id=OPT-N9JK775"></script>
+    <!-- Facebook Tag Manager -->
+<meta name="facebook-domain-verification" content="nzyh00hkxnsucmvbr8220kc3htey4s" />
+      <!-- Google Tag Manager -->
+      <script>
+        dataLayer = [{
+          'leadId': 'null',
+          'admissionStatus': 'null',
+          'collegeName': 'null',
+          'course': 'null',
+          'subStream': 'null',
+          'loanAmount': 'null',
+          'collegeName': 'null',
+          'country': 'null',
+          'bankSelect': 'null',
+          'tenthDetail': 'null,null,null',
+          'twelfthDetail': 'null,null,null',
+          'gradDetail': 'null,null,null',
+          'examScore': 'null,null,null,null',
+          'appJob': 'null,null,null,null',
+          'coApp': 'null',
+          'coappJob': 'null,null,null,null,null,null,null,null',
+          'securityDetail': 'null,null,null'
+          'signup_successful': 'null,null,null'
+
+        }];
+      </script>
+
+      <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer','GTM-PCNSPPN');</script>
+
+      <!-- End Google Tag Manager -->
+    
+    <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="DBTwFru8lSBfXFpxZqIDMMBnZdGPdqbA7cahv8Pc">
+<title>Credenc | Team Page</title>
+<meta name="description" content=""/><meta name="google-play-app" content="app-id=com.credencapp">
+<link rel="icon" href="favicon.ico" type="image/png" />
+
+<link href="https://fonts.googleapis.com/css?family=Titillium+Web:300,400,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/library/smart-app-banner/dist/smart-app-banner.css" type="text/css" media="screen">
+<link rel="android-touch-icon" href="android-icon.png.html" />
+
+<!--By Abhi-->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href='https://fonts.googleapis.com/css?family=Montserrat:thin,extra-light,light,100,200,300,400,500,600,700,800' rel='stylesheet' type='text/css'>
+
+
+    <link rel="stylesheet" type="text/css" href="assets/production/css/layout/layoutnew.min.css">
+<script src="assets/library/jquery/jquery.min.js"></script>
+<script src="assets/library/smart-app-banner/dist/smart-app-banner.js"></script>
+<script src="assets/library/jquery/jquery.min.js"></script>
+<script type="text/javascript" src="assets/library/slick.min.js"></script>  </head>
+  <body>
+
+        <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PCNSPPN"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    
+
+    <header>
+        <style>
+   .primary-btn{
+     background: #1b87ba !important;
+     border: 1px solid #1b87ba;
+   }
+   .section-title,.header .menu-item,.how-it-work .work-title,.handholding .sub-title, .services .sub-title,.p-color{
+     color:#1b87ba !important;
+   }
+  .white-color {
+    color: #fff!important;
+  }
+   .b-va-b{display:inline-block;vertical-align:bottom;}
+</style>
+<div class="container-fluid header">
+    <nav class="navbar navbar-expand-lg navbar-expand-md navbar-light bg-white fixed-top" id="navbar">
+        <a class="navbar-brand" href="college-of-veterinary-science-and-animal-husbandry-mathura/android-icon.png.html">
+            <img src="assets/images/credenc-logo.svg" class="logo" alt="logo">
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+            <ul class="navbar-nav ml-auto">
+                <!-- Dropdown Loan Services -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle menu-item" data-toggle="dropdown" href="about.html#" role="button" aria-haspopup="true" aria-expanded="false">Loan Options</a>
+                    <div class="dropdown-menu loan-services-dd">
+                        <div class="row no-gutters">
+                            <div class="col-6 col-md-6">
+                                <p class="dropdown-item headings">Education Loan</p>
+                                <a class="dropdown-item dd-item" href="study-india.html">Study In India</a>
+                                <a class="dropdown-item dd-item" href="study-abroad.html">Study Abroad</a>
+                                <a class="dropdown-item dd-item" href="pre-approved-education-loan.html">Pre-Approval</a>
+                            </div>
+                            <div class="col-6 col-md-6 dd-section">
+                                <p class="dropdown-item headings">Colleges</p>
+                                <a class="dropdown-item dd-item" href="education-loan/india/management-colleges.html">MBA</a>
+                                <a class="dropdown-item dd-item" href="education-loan/india/engineering-colleges.html">Engineering</a>
+                                <a class="dropdown-item dd-item" href="education-loan/india/medical-colleges.html">Medical</a>
+                                <a class="dropdown-item dd-item" href="education-loan/india/management-colleges.html">Others</a>
+                            </div>
+                            <div class="col-6 col-md-4 dd-bank" style="display:none!important">
+                                <p class="dropdown-item headings">Banks</p>
+                                <a class="dropdown-item dd-item" href="sbi-education-loan.html">SBI</a>
+                                <a class="dropdown-item dd-item" href="bank-of-baroda-education-loan.html">Bank Of Baroda</a>
+                                <a class="dropdown-item dd-item" href="axis-bank-education-loan.html">Axis</a>
+                                <a class="dropdown-item dd-item" href="about.html#" data-toggle="modal" data-target=".bank-listing-modal">Others</a>
+                            </div>
+                            <div class="col-6 col-md-4 dd-section d-sm-block d-md-none">&nbsp;</div>
+                        </div>
+                    </div>
+                </li>
+                <!-- Dropdown Resources -->
+		                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle menu-item" data-toggle="dropdown" href="about.html#" role="button" aria-haspopup="true" aria-expanded="false">Resources</a>
+                    <div class="dropdown-menu services-dd">
+                        <div class="row no-gutters">
+                            <div class="col-6 col-md-6">
+                                <p class="dropdown-item headings">Tools</p>
+                                <a class="dropdown-item dd-item" href="emi-calculator.html">EMI Calculator</a>
+                                <a class="dropdown-item dd-item" href="eligibility-calculator.html">Eligibility Calculator</a>
+                                <!-- <a class="dropdown-item dd-item" href="#">Repayment Calculator</a>
+                                <a class="dropdown-item dd-item" href="#">Eligibility Checker</a> -->
+                            </div>
+                            <div class="col-6 col-md-6 dd-section">
+                                <!--<p class="dropdown-item headings">Others</p>
+                                <a class="dropdown-item dd-item" href="/blog">Blogs</a>
+                                <a class="dropdown-item dd-item" href="#">Loan FAQs</a>-->
+                                <p class="dropdown-item headings">Loan Guidance</p>
+                                <a class="dropdown-item dd-item" href="education-loan-for-engineering-students.html">For Engineering Students</a>
+                                <a class="dropdown-item dd-item" href="education-loan-interest-rate.html">Interest Rate</a>
+                                <a class="dropdown-item dd-item" href="documents-required-for-education-loan.html">Documents Required</a>
+                                <a class="dropdown-item dd-item" href="calculation-of-education-loan-emi.html">EMI Calculation</a>
+                                <a class="dropdown-item dd-item" href="compare-education-loan.html">Compare Education Loans</a>
+                                <!-- <a class="dropdown-item dd-item" href="#">Career Support</a> -->
+                            </div>
+                        </div>
+                    </div>
+                </li>
+		                <!--<li class="nav-item">
+                    <a class="nav-link menu-item" href="/partner-with-us">Partner with Us</a>
+                </li>-->
+		                <li class="nav-item">
+                    <a class="nav-link menu-item" href="blog.html">Blogs</a>
+                </li>
+		                                <li class="nav-item">
+                    <a class="nav-link menu-item" href="about.html#" data-toggle="modal" data-target=".signin-otp-model">Sign In</a>
+                </li>
+                <li class="nav-item">
+                    <button class="btn primary-btn apply-btn my-2 my-sm-0" type="submit" data-toggle="modal" data-target=".sign-up-model">Apply for Loan</button>
+                </li>
+                                
+            </ul>
+        </div>
+    </nav>
+</div>
+    </header>
+
+    
+<style>
+    @media(max-width: 365px) {
+        .modal .modal-content .number-group .m-number {
+            width: 2rem !important;
+        }
+    }
+</style>
+
+<div class="clearfix"> </div>
+<div class="team-blade mt-5 pt-3">
+    <div class="cred_full">
+        <div class="home_banner">
+            <img src="assets/img/team/Home-banner.png" alt="Home Banner" class="home-banner-image" />
+        </div>
+    </div>
+    <div class="team-padding_class">
+        <div class="cred_full">
+            <div class="cred_container">
+                <div class="cred_content maincontent">
+                    <!-- <h3 class="quote">
+                "Credenc.com is a student-centric, education lending company transforming lives with <br>one education loan at a time."
+            </h3> -->
+                    <h1>About Us <span>The Credenc.com Story</span></h1>
+                    <p>Credenc.com is a new age startup at the confluence of education and finance technologies. The fintech platform helps finance meritorious and deserving students for their education expenses by underwriting their employability, rather than their parent’s societal profiles or financial means available to them. </p>
+                    <p>We fundamentally believe that the most sustainable way of encouraging people to enhance their skills is by investing in their education and thereby improving their employability. Credenc.com ensures this by using a proprietary AI underwriting model that helps predict a student’s future earning potential, in turn enabling merit-based lending. </p>
+                    <p>We offer loans across categories such as study abroad, study in India, up-skilling and reskilling courses along with <span class="AdditionalOfferings"><a href="additional-offerings.html">Additional Offerings</a></span>. We are also in the process of developing the entire student education ecosystem that can help students and parents with credit, accommodation expenses, savings, forex expenditures, and investments- all in one place. </p>
+
+                </div>
+            </div>
+        </div>
+        <div class="cred_why_choose_us">
+            <div class="cred_container">
+                <div class="cred_content">
+                    <div class="abtPage_heading">Why Choose Us? <span class="subheading">our expertise</span></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    <ul class="whyChoose_icons">
+                        <li>
+                            <div class="card">
+                                <div class="icon_box">
+                                    <img src="assets/img/team/student-first-approach.png" alt="student first approach" />
+                                </div>
+                                <div class="whychoose_icontxt">Student First
+                                    Approach
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="card">
+                                <div class="icon_box">
+                                    <img src="assets/img/team/simple-digital-process.png" alt="Simple Digital Process" />
+                                </div>
+                                <div class="whychoose_icontxt">Simple Digital
+                                    Process
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="card">
+                                <div class="icon_box">
+                                    <img src="assets/img/team/advanced-technology.png" alt="Advanced Technology" />
+                                </div>
+                                <div class="whychoose_icontxt">Advanced
+                                    Technology
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="card">
+                                <div class="icon_box">
+                                    <img src="assets/img/team/speed-efficiency.png" alt="Speed &
+                                    efficiency" />
+                                </div>
+                                <div class="whychoose_icontxt">Speed &amp;
+                                Efficiency
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="card">
+                                <div class="icon_box">
+                                    <img src="assets/img/team/holistic-approach.png" alt="Holistic
+                                Approach" />
+                                </div>
+                                <div class="whychoose_icontxt">Holistic
+                                    Approach
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="founder_section">
+        <div class="cred_container">
+            <div class="cred_content">
+                <div class="ceo_founderBox">
+                    <div class="ceo_txt">
+                        <h3>"Credenc.com is a student centric, education lending company transforming lives one education loan at a time"</h3>
+                        <p>Mayank Batheja
+                            <span>Co founder, Credenc.com</span>
+                        </p>
+                    </div>
+                    <div class="ceo_photo">
+                        <img src="assets/img/team/company-founder.png" width="50%" alt="Credenc.com Founders" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- <div class="team-padding_class"> -->
+
+    <!-- <div class="abtPage_OurTeam">
+    <div class="cred_container">
+        <div class="cred_content">
+            <div class="abtPage_heading">Who We Are<span class="subheading">our team</span></div>
+            <div data-type="css-carousel" class="mobileCarousel pos_relative">
+                <div style="overflow: hidden;">
+                    <ul data-type="carousel" class="ourteam_List myslick">
+                        
+                        <li>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="Avinash" src="/assets/img/team/Avinash.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Avinash Kumar</h4>
+                                    <p>Co-Founder</p>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Mayank.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Mayank Batheja</h4>
+                                    <p>Co-Founder</p>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Praveen-tanvar.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Praveen Tanwar</h4>
+                                    <p>Chief Product & Technology Officer</p>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Maya.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Mayanka Uppal</h4>
+                                    <p>Chief Marketing Officer</p>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Praveen-Chauhan.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Praveen Chauhan</h4>
+                                    <p>Vice President, Strategy</p>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Pranav.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Pranav Anand</h4>
+                                    <p>Vice President, Strategy </p>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Sushil.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Sushil Barodia</h4>
+                                    <p>Head Credit</p>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Megha.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Megha Gupta</h4>
+                                    <p>Business Head, Study Abroad</p>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Sagar.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Sagar Kaushik</h4>
+                                    <p>Business Head, Large Ticket Domestic</p>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Sarthak.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Sarthak Goel</h4>
+                                    <p>Technology Head, Neobank</p>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> -->
+
+
+    <div class="team-padding_class">
+
+        <div class="abtPage_OurTeam">
+            <div class="cred_container">
+                <div class="cred_content">
+                    <div class="abtPage_heading">Who We Are<span class="subheading">our team</span></div>
+                    <div class="responsiveSlider">
+                        
+                        <div>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="assets/img/team/Mayank.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Mayank Batheja</h4>
+                                    <p>Co-Founder</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="assets/img/team/Praveen-tanvar.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Praveen Tanwar</h4>
+                                    <p>Chief Product & Technology Officer</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="assets/img/team/Maya.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Mayanka Uppal</h4>
+                                    <p>Chief Marketing Officer</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="assets/img/team/Praveen-Chauhan.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Praveen Chauhan</h4>
+                                    <p>Whole Time Director <br/>&amp; Chief Operating Officer</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="assets/img/team/Pranav.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Pranav Anand</h4>
+                                    <p>Chief Business Officer</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="assets/img/team/Sushil.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Sushil Barodia</h4>
+                                    <p>Head Credit</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- <div>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Megha.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Megha Gupta</h4>
+                                    <p>Business Head, Study Abroad</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Sagar.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Sagar Kaushik</h4>
+                                    <p>Business Head, Large Ticket Domestic</p>
+                                </div>
+                            </div>
+                        </div> -->
+                        <div>
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="assets/img/team/Sarthak.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Sarthak Goel</h4>
+                                    <p>Technology Head, Neobank</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- By Rex -->
+        <!-- <div class="abtPage_OurTeam">
+    <div class="cred_container">
+        <div class="cred_content">
+            <div class="abtPage_heading">Who We Are<span class="subheading">our team</span></div>
+
+
+
+
+
+
+
+
+            <div class="">
+              <div class="row" style="padding: 15px;">
+                <div class="MultiCarousel" data-items="1,3,5,5" data-slide="1" id="MultiCarousel"  data-interval="1000">
+                        <div class="MultiCarousel-inner">
+                            <div class="item">
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="Avinash" src="/assets/img/team/Avinash.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Avinash Kumar</h4>
+                                    <p>Co-Founder</p>
+                                </div>
+                            </div>
+                            </div>
+                            <div class="item">
+                              <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Mayank.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Mayank Batheja</h4>
+                                    <p>Co-Founder</p>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="item">
+                              <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Praveen-tanvar.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Praveen Tanwar</h4>
+                                    <p>Chief Product & Technology Officer</p>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="item">
+                              <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                  <div data-autofit="true" class="">
+                                      <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Maya.png" loading="eager" data-lazy="true">
+                                  </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Mayanka Uppal</h4>
+                                    <p>Chief Marketing Officer</p>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="item">
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Praveen-Chauhan.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Praveen Chauhan</h4>
+                                    <p>Vice President, Strategy</p>
+                                </div>
+                            </div>
+                            </div>
+                            <div class="item">
+                              <div class="abtpage_card">
+                                  <div class="Img_TeamMembers">
+                                      <div data-autofit="true" class="">
+                                          <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Pranav.png" loading="eager" data-lazy="true">
+                                      </div>
+                                  </div>
+                                  <div class="_cardAction">
+                                      <h4>Pranav Anand</h4>
+                                      <p>Vice President, Strategy </p>
+                                  </div>
+                              </div>
+                            </div>
+                            <div class="item">
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Sushil.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Sushil Barodia</h4>
+                                    <p>Head Credit</p>
+                                </div>
+                            </div>
+                            </div>
+                            <div class="item">
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Megha.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Megha Gupta</h4>
+                                    <p>Business Head, Study Abroad</p>
+                                </div>
+                            </div>
+                            </div>
+                            <div class="item">
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Sagar.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Sagar Kaushik</h4>
+                                    <p>Business Head, Large Ticket Domestic</p>
+                                </div>
+                            </div>
+                            </div>
+                            <div class="item">
+                            <div class="abtpage_card">
+                                <div class="Img_TeamMembers">
+                                    <div data-autofit="true" class="">
+                                        <img decoding="async" class="imageTransition" title="Our Team" alt="OUR TEAM" src="/assets/img/team/Sarthak.png" loading="eager" data-lazy="true">
+                                    </div>
+                                </div>
+                                <div class="_cardAction">
+                                    <h4>Sarthak Goel</h4>
+                                    <p>Technology Head, Neobank</p>
+                                </div>
+                            </div>
+                            </div>
+                            
+                        </div>
+                        <button class="leftLst car-nav" style="transform: translateX(20px);"><img src="/assets/images/left-arrow.png" /></button>
+                        <button class="rightLst  car-nav" style="transform: translateX(-20px);"><img src="/assets/images/right-arrow.png" /></button>
+                    </div>
+              </div>
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            
+        </div>
+    </div>
+</div> -->
+
+        <style>
+.ButtonWrap button:hover {
+
+background: linear-gradient(to right, #9933CC, #33CCCC);
+opacity: 0.8;
+transition: 0.3s;
+border-radius: 35px;
+}
+
+.emailForm { display:flex; justify-content:space-around;  margin:0; padding:0; flex-flow:column nowrap;}
+.emailBox_row {width:100%; display:flex; justify-content:center; align-items:center; flex-flow:column nowrap;}
+.inputDv {display:block; border-right:0px none;margin-bottom: 20px; padding:0; width:100%; background: #EBEBEB;}
+.inputDv:last-child{border-right:0px none;}
+.inputDv input[type="text"], .inputDv input[type="number"] {width:100%; height:40px; background:transparent; border:0px none; outline:none; font-family:'Ubuntu', sans-serif; color:#474747; font-size:14px; font-weight:400; line-height:1.3; padding:2px 10px;}
+.ButtonWrap {display:block; justify-content:center; align-items:center; margin:0; padding:0;text-align: center;}
+.Button_Purple{border:0px none; background:#9933CC; font-family:'Noto Sans', sans-serif; font-size:13px; color:#fff; font-weight:400; text-align:center; line-height:1.3; outline:none; display:inline-block; padding:20px 35px; border-radius:35px;  }
+
+  #toast {
+    visibility: hidden;
+    max-width: 100px;
+    height: 100px;
+    /*margin-left: -125px;*/
+    margin: auto;
+    /* background-color: #333; */
+    background: linear-gradient(45deg, #006BE6 0%, #6125D6 100%) !important;
+    color: #fff;
+    text-align: center;
+    border-radius: 2px;
+
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    bottom: 350px;
+    font-size: 17px;
+    white-space: nowrap;
+  }
+
+  #toast #img {
+    width: 100px;
+    height: 100px;
+
+    float: left;
+
+    /* padding-top: 16px;
+  padding-bottom: 16px; */
+
+    box-sizing: border-box;
+
+
+    background-color: #111;
+    color: #fff;
+  }
+
+  #toast #desc {
+
+
+    color: #fff;
+
+    padding: 16px;
+
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  #toast.show {
+    visibility: visible;
+    -webkit-animation: fadein 0.5s, expand 0.5s 0.5s, stay 3s 1s, shrink 0.5s 2s, fadeout 0.5s 2.5s;
+    animation: fadein 0.5s, expand 0.5s 0.5s, stay 3s 1s, shrink 0.5s 4s, fadeout 0.5s 4.5s;
+  }
+
+  @-webkit-keyframes fadein {
+    from {
+      bottom: 0;
+      opacity: 0;
+    }
+
+    to {
+      bottom: 350px;
+      opacity: 1;
+    }
+  }
+
+  @keyframes  fadein {
+    from {
+      bottom: 0;
+      opacity: 0;
+    }
+
+    to {
+      bottom: 350px;
+      opacity: 1;
+    }
+  }
+
+  @-webkit-keyframes expand {
+    from {
+      min-width: 50px
+    }
+
+    to {
+      min-width: 350px
+    }
+  }
+
+  @keyframes  expand {
+    from {
+      min-width: 50px
+    }
+
+    to {
+      min-width: 350px
+    }
+  }
+
+  @-webkit-keyframes stay {
+    from {
+      min-width: 350px
+    }
+
+    to {
+      min-width: 350px
+    }
+  }
+
+  @keyframes  stay {
+    from {
+      min-width: 350px
+    }
+
+    to {
+      min-width: 350px
+    }
+  }
+
+  @-webkit-keyframes shrink {
+    from {
+      min-width: 350px;
+    }
+
+    to {
+      min-width: 50px;
+    }
+  }
+
+  @keyframes  shrink {
+    from {
+      min-width: 350px;
+    }
+
+    to {
+      min-width: 50px;
+    }
+  }
+
+  @-webkit-keyframes fadeout {
+    from {
+      bottom: 350px;
+      opacity: 1;
+    }
+
+    to {
+      bottom: 700px;
+      opacity: 0;
+    }
+  }
+
+  @keyframes  fadeout {
+    from {
+      bottom: 350px;
+      opacity: 1;
+    }
+
+    to {
+      bottom: 700px;
+      opacity: 0;
+    }
+  }
+
+
+@media  only screen and (min-width: 767px){
+  .emailBox_row {
+      width: 900px;
+      justify-content: space-around;
+      align-items: center;
+      flex-flow: row nowrap;
+  }
+  .emailForm {
+    flex-flow: row nowrap;
+  }
+}
+
+</style>
+<div id="toast">
+  <div id="img"><img src="assets/img/team/logo.png" alt="logo icon" class="logo-icon" /></div>
+  <div id="desc">
+    <div class="thanks-enquiry">Thank You!. </div>
+    <div class="thanks-description">We have received your entry.</div>
+  </div>
+</div>
+
+
+
+<section class="stayConnect_sec">
+  <div class="container">
+    <div class="d-block">
+      <div class="stayConnectBox">
+        <div class="abtPage_heading">
+          <h2>Stay in the know <span class="subheading">we promise not to spam!</span> </h2>
+        </div>
+        <form action="about.html" class="emailForm" id="about_us_enquiry">
+          <input type="hidden" id="gclid_field_signup" name="gclid_field" value="">
+          <div class="emailBox_row">
+            <div class="inputDv" id="nameP">
+              <input type="text" id="name" autocomplete="text" maxlength="100" class="inputTxt alphaonly" name="Name" placeholder="* Name">
+            </div>
+            <div id="emailP" class="inq_form_inputBx inputDv">
+              <input pattern="/^[a-zA-Z0-9.!#$%&’*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/" type="text" name="Email" placeholder="* Email" id="email" />
+            </div>
+            <div class="inputDv inq_form_inputBx" id="mobileP">
+              <input id="mobile" autocomplete="nope" oninput="this.value=this.value.replace(/[^0-9]/g,'');" maxlength="10" type="text" name="Number" placeholder="* Phone" aria-describedby="numberHelp" type="tel" aria-autocomplete="list">
+
+
+            </div>
+          </div>
+          <div class="ButtonWrap ">
+            <button type="submit" onclick="sendEnquiry(event)" name="email Us" class="Button_Purple">I'm In! <i><img src="assets/img/team/arrow.png" alt="arrow icon" class="arrow-icon loading" data-was-processed="true"></i></button>
+            <div class="error_message_div">
+              <span class="font-weight-bold d-none text-left errorMessages" id="supnameerror">Invalid Name</span>
+              <span class="font-weight-bold d-none text-left errorMessages" id="emailerror">Invalid Email</span>
+              <span class="font-weight-bold d-none errorMessages" id="mobileerror">Invalid Number</span>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  function sendEnquiry(e) {
+    e.preventDefault();
+    console.log("The sendenquiry is called")
+    const name = $("#name").val();
+    const email = $("#email").val();
+    const mobile = $("#mobile").val();
+    console.log("here before name", name, email, mobile)
+    if (!document.getElementById("name").value) {
+      $('#nameP').css('border', '1px solid red');
+      return $("#supnameerror").removeClass("d-none")
+    } else $("#supnameerror").addClass("d-none");
+    $('#nameP').css('border', "none");
+    console.log("here before email")
+    let emailid = document.getElementById("email").value;
+    if (!emailid || !emailid.match(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/gi)) {
+      $('#emailP').css('border', '1px solid red');
+      return $("#emailerror").removeClass("d-none")
+    } else $("#emailerror").addClass("d-none");
+    $('#emailP').css('border', "none");
+    console.log("here before mobile")
+    let mobileValueGet = document.getElementById("mobile").value;
+    if (!mobileValueGet || mobileValueGet.length != 10 || !mobileValueGet.match(/^[6-9]\d{9}$/gi)) {
+      $('#mobileP').css('border', '1px solid red');
+      return $("#mobileerror").removeClass("d-none")
+    } else $("#mobileerror").addClass("d-none");
+    $('#mobileP').css('border', "none");
+
+
+    console.log("here before api")
+    var postObj = {
+      name: name,
+      email: email,
+      mobile: mobile
+    }
+
+    $.ajax({
+      type: "POST",
+      url: "https://prod.credenc.com/v2/getenquiry",
+      data: JSON.stringify(postObj),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        "Authorization": "Brearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoiRmluYW5jZSBQZWVyIiwidXNlcklkIjo1MjYyLCJzb3VyY2UiOiJGaW5hbmNlIiwic3ViU291cmNlIjoiRmluYW5jZSBQZWVyIiwiaWF0IjoxNjMzNTAxMzg4fQ.Sblkad9bIJFBz4HI1SONQGetrsins8WXtdHRaO5v-eY",
+      },
+      success: function(msg) {
+
+
+
+        console.log("This is called");
+
+        if (msg) {
+          // showToast('This a very example toast. Cool, right?');
+          clear_enquiry()
+          launch_toast()
+        }
+      }
+    });
+  }
+</script>    </div>
+</div>
+
+
+
+
+
+    <footer>
+        <style>
+    /* .newcustomergrievance{
+        text-decoration: underline;
+    } */
+    .lowergrievance{
+        /* line-height: 1; */
+    font-weight: 400;
+    /* font-size: 14px; */
+    }
+    .lowergrievance p {
+    margin-bottom: 5px;
+}
+    </style>
+<div class="clearfix"> </div>
+<div class="footer">
+    <div class="border-top"></div>
+    <div class="cred_mrgT5"></div>
+    <div class="container">
+        <div class="row">
+            <div class="col-6 col-md-5">
+                <p class="footer-head light-gray-color">Loan Services</p>
+                <a href="study-india.html" class="footer-link p-color">Study in India Education Loan</a>
+                <a href="study-abroad.html" class="footer-link p-color">Study Abroad Education Loan</a>
+                <!-- <a href="/" class="footer-link p-color">Study Abroad Refinancing</a> -->
+                <!-- <a href="/" class="footer-link p-color">Scholarships</a> -->
+                <!--<a href="/" class="footer-link p-color">Banks</a>-->
+                <a href="blog.html" class="footer-link p-color">Blogs</a>
+                <a href="education-loan/india/management-colleges.html" class="footer-link p-color">College Specific Loans</a>
+                <a href="emi-calculator.html" class="footer-link p-color">EMI Calculator</a>
+            </div>
+            <div class="col-6 col-md-4">
+                <p class="footer-head light-gray-color">Company</p>
+                <a href="about.html" class="footer-link p-color">About Credenc</a>
+                <!-- <a href="/" class="footer-link p-color">Our Team</a> -->
+                <a href="term-of-use.html" class="footer-link p-color">Terms of Use</a>
+		<a href="career.html" class="footer-link p-color">Career</a>                <!-- <a href="/" class="footer-link p-color">College Partners</a> -->
+                <!-- <a href="/" class="footer-link p-color">Financial Partners</a> -->
+                <!--<a href="/" class="footer-link p-color">FAQ</a>-->
+                <a href="privacy-policy.html" class="footer-link p-color">Policy</a>
+                <!-- <a class="footer-link p-color pointer" data-toggle="modal" data-target=".financial-partners-modal">Lending Partners</a> -->
+                <a href="lending-partners.html" class="footer-link p-color">Lending Partners</a>
+
+                            </div>
+            <div class="col-12 col-md-3">
+                <!-- <p class="footer-head light-gray-color resp-mt-3">Contact Us</p>
+                <a href="tel:18001210057" class="footer-link p-color">
+                    <img src="/assets/images/icon/call.svg" class="mr-3" />
+                   18001210057
+                </a>
+                <a href="mailto:care@credenc.com" class="footer-link p-color">
+                    <img src="/assets/images/icon/email.svg" class="mr-3" />
+                    care@credenc.com
+                </a> -->
+                <!-- <div class="mt-5"></div>
+                <p class="footer-head light-gray-color">Join Our Newsletter</p>
+                <input type="text" placeholder="Type in your email" class="email-box" /> -->
+                <p class="footer-head light-gray-color">Customer Grievance Officer</p>
+<p>Mr. Nitish Dubey</p>
+<div class="lowergrievance">
+<p>Email ID: <a href="mailto:care@credenc.com">care@credenc.com</a> </p>
+<p>Phone No.: <a href="tel:18001210057">1800 121 0057</a></p>
+<!-- <p>Address: 3rd Floor, Tower-B, Building No-8, 
+DLF Cyber City, Gurugram, Haryana-122002</p> -->
+<p>Address: Ground Floor, Building-10, Tower-A, Cyber City, DLF Phase 2, Gurugram, Haryana 122002</p>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    <div class="cred_mrgT5"></div>
+    <div class="border_moving"></div>
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="ofc_address">
+                    <h3>Registered Office :</h3>
+                    <p>
+                        <span class="ic_footer-address">
+                            <img src="assets/images/icon/address.svg" class="mr-3 loading" data-was-processed="true">
+                        </span>
+                        <span>2nd Floor, DLF Centre, Sansad Marg,</span><br>
+                        <span class="state_txt">New Delhi – 110001</span>
+                    </p>
+                    <p>
+                        <a href="tel:01149546000" class="p-color">
+                            <img src="assets/images/icon/call.svg" class="mr-3 loading" style="width:14px;" data-was-processed="true">
+                            011-49546000
+                        </a>
+                    </p>
+                </div>                
+            </div>
+            <div class="col-sm-6">
+                <div class="ofc_address ofc_address_last">
+                    <h3>Corporate Office :</h3>
+                    <p>
+                        <span class="ic_footer-address"><img src="assets/images/icon/address.svg" class="mr-3 loading" data-was-processed="true"></span> 
+                        <!-- <span>3rd Floor, Tower-B, DLF Building No. 8, DLF Cyber City, Gurugram,</span> -->
+                        <span>Ground Floor, Building-10, Tower-A, Cyber City, DLF Phase 2, Gurugram,</span>
+                        <span class="state_txt">Haryana – 122002</span>
+                    </p>
+                    <p>
+                        <a href="tel:0124-4556000" class="p-color">
+                        <img src="assets/images/icon/call.svg" class="mr-3 loading" style="width:14px;" data-was-processed="true">
+                            0124-4556000
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="border-top-footer"></div>
+    <div class="bottom-container">
+        <div class="row">
+            <div class=" col-md-4 col-4">
+                <a href="college-of-veterinary-science-and-animal-husbandry-mathura/android-icon.png.html"><img class="footer_logo" src="assets/images/logo/credenc-logo.svg"/></a>
+            </div>
+	    
+            <div class="order-md-3 col-8  col-md-4 text-right footer_social">
+                <a href="https://www.youtube.com/channel/UCiCYJI71q9ZB-YfMUk1Z1ew" target="_blank"><img src="assets/images/icon/youtube1.svg" class="social-icon" /></a>
+                <a href="https://www.facebook.com/CredencIndia/" target="_blank"><img src="assets/images/icon/facebook1.svg" class="social-icon" /></a>
+                <a href="https://twitter.com/CredencIndia" target="_blank"><img src="assets/images/icon/twitter1.svg" class="social-icon" /></a>
+                <a class="last" href="https://in.linkedin.com/company/credenc" target="_blank"><img src="assets/images/icon/linkedin1.svg" class="social-icon" /></a>
+            </div>
+<div class=" col-md-4 text-center order-md-2 p-link  d-flex justify-content-center p-color
+align-items-center">CIN No. - U74999DL2017PTC319926</div>
+        </div>
+    </div>
+
+</div>
+<div class="clearfix"> </div>
+
+
+<!-- Gel all MODAL -->
+<style>
+  th {
+    color: #ffff !important;
+  }
+
+  .numbervalidation {
+    position: relative;
+    top: -10px;
+  }
+
+  table.GeneratedTable {
+    width: 100%;
+    background-color: #ffffff;
+    border-collapse: collapse;
+    border-width: 2px;
+    border: 2px solid #1b87ba;
+    ;
+    border-style: solid;
+    color: #000000;
+  }
+
+  table.GeneratedTable td,
+  table.GeneratedTable th {
+    border-width: 2px;
+    border: 2px solid #1b87ba;
+    ;
+    border-style: solid;
+    padding: 3px;
+    text-align: center;
+  }
+
+  table.GeneratedTable thead {
+    background: linear-gradient(45deg, #05abe0 0%, #8200f4 100%) !important;
+    ;
+  }
+</style>
+
+
+<style>
+  .financial-partners-modal .partners-logo {
+    max-width: 120px;
+  }
+
+  .financial-partners-modal .partner-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+</style>
+<style>
+  @import  url('https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600&display=swap');
+</style>
+<!-- Signup Model -->
+
+<div class="modal fade sign-up-model Cred__NewSignUp " id="myModal" role="dialog" style="padding-right:0px;">
+  <input type="hidden" name="_token" value="DBTwFru8lSBfXFpxZqIDMMBnZdGPdqbA7cahv8Pc">
+  <div class="modal-dialog modal-lg">
+
+    <!-- Modal content-->
+    <div class="modal-content">
+
+      <div class="close__popup">
+        <button type="button" class="close signupmodalclose" data-dismiss="modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <section>
+          <div class="cred__imgBx">
+            <img src="assets/img/popup/bg-lft-signup.png" alt="Sign up image">
+            <div class="cred__imgBxTxt">
+              <h1>Credenc Benefits !</h1>
+              <div class="cred__imgBxTxt_heading">
+                <i class="icon__visitBank"></i>
+                <h3>No physical visit required</h3>
+                <p>Get the loan through digital and paperless process at comfort of your home.</p>
+              </div>
+              <div class="cred__imgBxTxt_heading">
+                <i class="icon__quickloan"></i>
+                <h3>Quick Loan Approval</h3>
+                <p>Get your loan approved within a day at Credenc</p>
+              </div>
+              <div class="cred__imgBxTxt_heading">
+                <i class="icon__unsecuredloan"></i>
+                <h3>Unsecured Loans up to 50 lacs</h3>
+                <p>Get loan up to 50 lacs without any Collateral*</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="cred__contentBx">
+            <div class="cred__formBx">
+              <h2>Sign Up</h2>
+              <form action="about.html" id="signup_modal_form">
+
+                <input type="hidden" id="gclid_field_signup" name="gclid_field" value="">
+                <div class="cred__inputBx">
+                  <span>Student Name</span>
+                  <input type="text" onkeypress='submitOtpFunction(event,"signup")' class="form-control alphaonly" maxlength="50" name="supname" id="supname" Name="" placeholder="" required>
+                  <span class="text-danger font-weight-bold d-none" id="supnameerror">Invalid Name</span>
+                </div>
+                <div class="form-group">
+                  <input type="hidden" name="sign_up_url" id="sign_up_url" value="http://www.credenc.com/about" />
+                </div>
+                <div class="cred__inputBx">
+                  <span>Contact Number</span>
+                  <input class="form-control m-number inputSub" onkeypress='submitOtpFunction(event,"signup")' autocomplete="nope" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="mobilebox1" aria-describedby="numberHelp" placeholder="" type="tel" Name="" required>
+                  <span class="text-danger font-weight-bold d-none" id="mobilenumbererror">Invalid Number</span>
+                </div>
+                <div class="studyPlan">
+                  <h3>Planing to Study In</h3>
+                  <div class="select__studyPlan">
+
+                    <label class="mrgR50 mrgR15" for="Abroad">
+                      <input type="radio" id="Abroad" name="fav_language" value="Abroad"> Abroad
+                    </label>
+                    <label for="India">
+                      <input type="radio" id="India" name="fav_language" value="India"> India
+                    </label>
+                  </div>
+                  <span class="text-danger font-weight-bold" style="display: none;" id="planningtostudy">Please select an option</span>
+                </div>
+                <div class="termTxt">
+                  <!-- <p>Don't worry, your information safe with us.</p> -->
+                  <div class="select__studyPlan">
+                    <label>By submitting, you agree to the <a href="privacy-policy.html" target="_blank">privacy policy</a> and credenc's <a href="term-of-use.html" target="_blank">Terms of Use </a>including Whatsapp Communication.</label>
+                  </div>
+                </div>
+                <div class="cred__inputBx">
+                  <!-- <input type="submit" onclick="sendOTP('signup')" value="Get OTP" Name=""> -->
+                  <button type="button" class="submitOtp" onclick="sendOTP(event,'signup')">Send OTP <div id="signup_loader" class="spinner-border spinner-border-sm text-light mb-1" style="display: none" role="status">
+                      <span class="sr-only">Loading...</span></button>
+                </div>
+                <span style="display: none;margin-top: 0; font-size: 13px; color: orangered;" id="signupExist"></span>
+                <p style="margin-top: 10px;  margin-bottom: 0px; font-size: 13px;">
+                  Already a Credenc User? Please
+                  <span data-toggle='modal' onclick='hideModal();' data-target='.signin-otp-model' style='color:#3895d3;cursor:pointer'>Sign in here</span>
+                </p>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="modal-footer" hidden="true">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+
+
+<!-- Signin OTP Model -->
+<div class="modal fade signin-otp-model" id="sign-in-model" tabindex="-1" data-backdrop="static" data-keyboard="false" role="dialog" aria-labelledby="SignInModalLabel" aria-hidden="true" style="display:none;">
+  <input type="hidden" name="_token" value="DBTwFru8lSBfXFpxZqIDMMBnZdGPdqbA7cahv8Pc">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <!-- <h5 class="modal-title" id="">Sign in</h5> -->
+        <h5 class="modal-title modal_logo" id=""><img src="https://myapps.credenc.com/static/media/credenc-logo.3f3b9dc57d3188444c7114ce4fd3e2c5.svg" width="140" height="70"></h5>
+        <img class="close-icon" data-dismiss="modal" src="assets/images/icon/close-w.svg" />
+      </div>
+      <div class="modal-body">
+        <!-- <div >
+          <div class="form-group number-group">
+            <label for="InputEmail" style="font-size: 15px;">Enter Your Mobile Number</label>
+            <div>
+              <input onkeypress="submitOtpFunction(event,'signin')" class="form-control m-number inputSubLogin" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="sinmobilebox1" aria-describedby="numberHelp" placeholder="0" type="tel" onkeyup="onKeyUpEvent('sinmobilebox', 1, event)" onfocus="onFocusEvent('sinmobilebox', 1)">
+              <input onkeypress="submitOtpFunction(event,'signin')" class="form-control m-number inputSubLogin" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="sinmobilebox2" aria-describedby="numberHelp" placeholder="9" type="tel" onkeyup="onKeyUpEvent('sinmobilebox', 2, event)" onfocus="onFocusEvent('sinmobilebox', 2)">
+              <input onkeypress="submitOtpFunction(event,'signin')" class="form-control m-number inputSubLogin" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="sinmobilebox3" aria-describedby="numberHelp" placeholder="8" type="tel" onkeyup="onKeyUpEvent('sinmobilebox', 3, event)" onfocus="onFocusEvent('sinmobilebox', 3)">
+              <input onkeypress="submitOtpFunction(event,'signin')" class="form-control m-number inputSubLogin" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="sinmobilebox4" aria-describedby="numberHelp" placeholder="7" type="tel" onkeyup="onKeyUpEvent('sinmobilebox', 4, event)" onfocus="onFocusEvent('sinmobilebox', 4)">
+              <input onkeypress="submitOtpFunction(event,'signin')" class="form-control m-number inputSubLogin" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="sinmobilebox5" aria-describedby="numberHelp" placeholder="6" type="tel" onkeyup="onKeyUpEvent('sinmobilebox', 5, event)" onfocus="onFocusEvent('sinmobilebox', 5)">
+              <input onkeypress="submitOtpFunction(event,'signin')" class="form-control m-number inputSubLogin" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="sinmobilebox6" aria-describedby="numberHelp" placeholder="5" type="tel" onkeyup="onKeyUpEvent('sinmobilebox', 6, event)" onfocus="onFocusEvent('sinmobilebox', 6)">
+              <input onkeypress="submitOtpFunction(event,'signin')" class="form-control m-number inputSubLogin" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="sinmobilebox7" aria-describedby="numberHelp" placeholder="4" type="tel" onkeyup="onKeyUpEvent('sinmobilebox', 7, event)" onfocus="onFocusEvent('sinmobilebox', 7)">
+              <input onkeypress="submitOtpFunction(event,'signin')" class="form-control m-number inputSubLogin" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="sinmobilebox8" aria-describedby="numberHelp" placeholder="3" type="tel" onkeyup="onKeyUpEvent('sinmobilebox', 8, event)" onfocus="onFocusEvent('sinmobilebox', 8)">
+              <input onkeypress="submitOtpFunction(event,'signin')" class="form-control m-number inputSubLogin" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="sinmobilebox9" aria-describedby="numberHelp" placeholder="2" type="tel" onkeyup="onKeyUpEvent('sinmobilebox', 9, event)" onfocus="onFocusEvent('sinmobilebox', 9)">
+              <input onkeypress="submitOtpFunction(event,'signin')" class="form-control m-number inputSubLogin" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="sinmobilebox10" aria-describedby="numberHelp" placeholder="1" type="tel" onkeyup="onKeyUpEvent('sinmobilebox', 10, event)" onfocus="onFocusEvent('sinmobilebox', 10)">
+            </div>
+          </div>
+          <div id="signinMobileValidation" class="text-danger numbervalidation"></div>
+          
+          <button type="button" onclick="sendOTP(event,'signin');" class="btn primary-btn signin-opt">Send OTP <div id="otp_loader" class="spinner-border spinner-border-sm text-light mb-1" style="display: none" role="status">
+              <span class="sr-only">Loading...</span>
+            </div></button>
+          <div id="signinMobileResp" style="margin-top:15px;font-size: 13px; color: orangered;" class=""></div>
+          <p style="margin-top:15px;margin-bottom:0;font-size: 14px;">
+          Not a Credenc User? Please <span data-toggle='modal' onclick='hideModal();' data-target='.sign-up-model' style='color:#3895d3;cursor:pointer'> Sign up here</span> 
+          </p>
+
+        </div> -->
+
+        <!-- New Popup Start -->
+        <div class="NewSignIn_popUp_Box">
+          <div class="NewSignIn_popUp_Bx">
+            <form class="form-group">
+              <div class="NewSignIn_popUp_Label">
+                <div class="signIn_vector">
+                  <img src="assets/images/icon/vector_signin.svg" alt="Sign In" width="100%" height="100%">
+                </div>
+                <div>
+                  <span class="signintitle" for="phone">Glad to have you back!</span>
+                  <span class="signintitletwo" for="phone">Please enter your mobile number.</span>
+                </div>
+              </div>
+              <div class="NewSignIn_popUp_inputDV">
+                <div class="FlagCountry"><i class="ic_flag_india"></i><span class="country_code">+91 -</span></div>
+                <input class="NewSignIn_popUp_input m-number inputSub" name="phone" autocomplete="nope" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="sinmobilebox1" aria-describedby="numberHelp" placeholder="Mobile Number" type="tel" required>
+              </div>
+              <span class="text-danger font-weight-bold d-none Sigin_Invalid_Number_Text" id="signmobilenumbererror">Invalid Number</span>
+              <div class="NewSignIn_popUp_Btn_sgnIn">
+                <!-- <input type="submit" class="Btn_sgnIn_pop" title='Sign in with OTP'>Sign in with OTP</input> -->
+                <!-- <button type="button" onclick="sendOTP(event,'signin')" class="Btn_sgnIn_pop signin-opt">Sign in with OTP<div id="otp_loader" class="spinner-border spinner-border-sm text-light mb-1" style="display: none" role="status">
+              <span class="sr-only">Loading...</span>
+            </div></button> -->
+                <button type="submit" class="submitOtp Btn_sgnIn_pop" onclick="sendOTP(event,'signin')">Get OTP<div id="signup_loader" class="spinner-border spinner-border-sm text-light mb-1" style="display: none" role="status">
+                    <span class="sr-only">Loading...</span></button>
+              </div>
+              <div class="NewSignIn_popUp_tagLines">
+                <p>First time user? Please <span data-toggle='modal' onclick='hideModal();' data-target='.sign-up-model' style='color:#3895d3;cursor:pointer'> <a href="about.html#">Sign Up</a></span></p>
+                <p>Not able to Sign In? <span onclick="callOrMail()" style='color:#3895d3;cursor:pointer'><a>Contact Us</a></span> </p>
+              </div>
+            </form>
+          </div>
+        </div>
+        <!-- New Popup End -->
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- New Signin OTP Model -->
+<!-- <div class="modal fade signin-model" style="width: 99% !important;" id="otp-modal" tabindex="-1" data-backdrop="static" data-keyboard="false" role="dialog" aria-labelledby="SignupModalLabel" aria-hidden="true">
+  <input type="hidden" name="_token" value="DBTwFru8lSBfXFpxZqIDMMBnZdGPdqbA7cahv8Pc">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title modal_logo" id=""><img src="https://myapps.credenc.com/static/media/credenc-logo.3f3b9dc57d3188444c7114ce4fd3e2c5.svg" width="140" height="70"></h5>
+        <img class="close-icon" data-dismiss="modal" src="/assets/images/icon/close-w.svg" />
+      </div>
+      <div class="modal-body">
+        <div class="NewSignIn_popUp_Box_otp">
+          <div class="NewSignIn_popUp_Bx">
+            <form class="form-group">
+              <div class="NewSignIn_popUp_Label_otp">
+                <div class="signIn_vector_otp">
+                  <img src="/assets/images/icon/password.png" alt="Sign In" width="50%" height="50%">
+                </div>
+                <div>
+                  <span class="signintitle_otp" for="phone">Enter the 4 Digit OTP</span>
+                </div>
+              </div>
+              <div class="form-group number-group otp-boxes">
+                <div>
+                  <input type="tel" onkeypress="submitRecievedOtp(event)" class="form-control m-number" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="otpbox1" aria-describedby="numberHelp" placeholder="0" onkeyup="onKeyUpEvent('otpbox', 1, event)" onfocus="onFocusEvent('otpbox', 1)">
+                  <input type="tel" onkeypress="submitRecievedOtp(event)" class="form-control m-number" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="otpbox2" aria-describedby="numberHelp" placeholder="9" onkeyup="onKeyUpEvent('otpbox', 2, event)" onfocus="onFocusEvent('otpbox', 2)">
+                  <input type="tel" onkeypress="submitRecievedOtp(event)" class="form-control m-number" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="otpbox3" aria-describedby="numberHelp" placeholder="8" onkeyup="onKeyUpEvent('otpbox', 3, event)" onfocus="onFocusEvent('otpbox', 3)">
+                  <input type="tel" onkeypress="submitRecievedOtp(event)" class="form-control m-number" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="otpbox4" aria-describedby="numberHelp" placeholder="7" onkeyup="onKeyUpEvent('otpbox', 4, event)" onfocus="onFocusEvent('otpbox', 4)">
+                </div>
+              </div>
+              <span class="text-danger font-weight-bold d-none Sigin_Invalid_Number_Text" id="signmobilenumbererror">Invalid Number</span>
+              <div class="NewSignIn_popUp_Btn_sgnIn">
+                <button type="button" onclick="authenticate()" id="sign-click-button" class="submitOtp Btn_sgnIn_pop">Login
+                  <div id="login_loader" class="spinner-border spinner-border-sm text-light mb-1" style="display: none" role="status">
+                    <span class="sr-only">Loading...</span>
+                  </div>
+                </button>
+                <span class="sr-only">Loading...</span></button>
+              </div>
+              <div class="NewSignIn_popUp_tagLines_otp">
+                <p>Not able to Login? <span onclick="callOrMail()" style='color:#3895d3;cursor:pointer'><a>Contact Us</a></span> </p>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> -->
+<!--New OTP Signin Model -->
+
+<!-- Signin Model -->
+<div class="modal fade signin-model" style="width: 99% !important;" id="otp-modal" tabindex="-1" data-backdrop="static" data-keyboard="false" role="dialog" aria-labelledby="SignupModalLabel" aria-hidden="true">
+  <input type="hidden" name="_token" value="DBTwFru8lSBfXFpxZqIDMMBnZdGPdqbA7cahv8Pc">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <!-- <h5 class="modal-title" id="">Verification</h5> -->
+        <h5 class="modal-title modal_logo" id=""><img src="https://myapps.credenc.com/static/media/credenc-logo.3f3b9dc57d3188444c7114ce4fd3e2c5.svg" width="140" height="70"></h5>
+        <img class="close-icon" data-dismiss="modal" src="assets/images/icon/close-w.svg" />
+      </div>
+      <div class="modal-body">
+        <!-- <div class="alert alert-success" id="otp-sent-alert" role="alert">
+          Enter 4 digit OTP sent to <span id="otp-sent-number"></span>
+        </div> -->
+        <span id="otp-sent-number" class='otp_title_hidden'></span>
+        <div class="form-group">
+          <input type="hidden" name="sign-type" id="sign-type" value="" />
+          <div class="NewSignIn_popUp_Label_otp">
+                <div class="signIn_vector_otp">
+                  <img src="assets/images/icon/password.png" alt="Sign In" width="50%" height="50%">
+                </div>
+                <div>
+                  <span class="signintitle_otp" for="phone">Enter the 4 Digit OTP</span>
+                </div>
+              </div>
+        </div>
+            <form>
+          <div class="form-group number-group otp-boxes">
+              <div>
+              <input type="tel" onkeypress="" onkeypress="submitRecievedOtp(event)" class="form-control m-number" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="otpbox1" aria-describedby="numberHelp" placeholder="0" onkeyup="onKeyUpEvent('otpbox', 1, event)" onfocus="onFocusEvent('otpbox', 1)">
+              <input type="tel"  onkeypress="submitRecievedOtp(event)" class="form-control m-number" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="otpbox2" aria-describedby="numberHelp" placeholder="9" onkeyup="onKeyUpEvent('otpbox', 2, event)" onfocus="onFocusEvent('otpbox', 2)">
+              <input type="tel"  onkeypress="submitRecievedOtp(event)" class="form-control m-number" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="otpbox3" aria-describedby="numberHelp" placeholder="8" onkeyup="onKeyUpEvent('otpbox', 3, event)" onfocus="onFocusEvent('otpbox', 3)">
+              <input type="tel"  onkeypress="submitRecievedOtp(event)" class="form-control m-number" autocomplete="nope" maxlength="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');" id="otpbox4" aria-describedby="numberHelp" placeholder="7" onkeyup="onKeyUpEvent('otpbox', 4, event)" onfocus="onFocusEvent('otpbox', 4)">
+            </div>
+          </div>
+          <div id="wrong-otp-input-alert" class="form-group" style="display: none">
+            <span class="text-danger InvalidOtpMessage">Invalid OTP entered!</span>
+          </div>
+          <div class="otp_screen_button_style">
+          <button type="button" onclick="authenticate()" id="sign-click-button" class="btn primary-btn login">Login
+            <div id="login_loader" class="spinner-border spinner-border-sm text-light mb-1" style="display: none" role="status">
+              <span class="sr-only">Loading...</span>
+            </div>
+          </button>
+          </div>
+          <div class="otp_screen_button_style">
+          <!-- <button id="resend-otp" type="button" onclick="sendOTP(event,'resend')" class="btn secondary-btn reset-opt" disabled="disabled">Resend OTP<span><img src="/assets/images/icon/timer.gif" height="25px" width="25px"/><span id="timer"></span></span></button> -->
+          <!-- <span id="resend-otp" type="button" onclick="sendOTP(event,'resend')" class="reset-opt" disabled="disabled" ><img src="/assets/images/icon/timer.gif" height="25px" width="25px"/><span id="timer"></span></span> -->
+          <!-- <button id="resend-otp" type="button" onclick="sendOTP(event,'resend')" class="btn reset-opt" disabled="disabled">Resend OTP<span><img src="/assets/images/icon/timer.gif" height="25px" width="25px"/><span id="timer"></span></span></button> -->
+          <button id="resend-otp-disabled" type="button" onclick="sendOTP(event,'resend')" class="btn reset-opt sendOTPbtnOne" disabled="disabled"><span><img src="assets/images/icon/timer.gif" height="25px" width="25px" style="margin-right:5px ;"/><span id="timer"></span></button>
+          <button id="resend-otp" type="button" onclick="sendOTP(event,'resend')" class="btn reset-opt sendOTPbtnTwo" style="display: none">Resend OTP</button>
+          </div>
+          <div class="NewSignIn_popUp_tagLines_otp">
+                <p>Not able to Login? <span onclick="callOrMail()" style='color:#3895d3;cursor:pointer'><a>Contact Us</a></span> </p>
+              </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+  $("#sign-in-model").on('shown.bs.modal', function(e) {
+
+    $("#sign-in-model .m-number").eq(0).focus();
+  });
+
+  $("#otp-modal").on('shown.bs.modal', function(e) {
+
+    $("#otp-modal .m-number").eq(0).focus();
+  });
+  $("#myModal.Cred__NewSignUp").on('shown.bs.modal', function(e) {
+    $("#signup_modal_form input.alphaonly").eq(0).focus();
+  })
+
+  $('.alphaonly').bind('keyup blur', function() {
+    var node = $(this);
+    node.val(node.val().replace(/[^a-z A-Z]/g, ''));
+  });
+
+
+
+  let input = document.querySelector(".inputSub");
+  let button = document.querySelector(".send-opt");
+  if (button)
+    button.disabled = true; //setting button state to disabled
+
+  input.addEventListener("change", stateHandleInput);
+
+  function stateHandleInput() {
+    if (document.querySelector(".inputSub").value === "") {
+      if (button)
+        button.disabled = true; //button remains disabled
+    } else {
+      if (button)
+        button.disabled = false; //button is enabled
+    }
+  }
+
+
+  // let inputLogin = document.querySelectorAll(".inputSubLogin");
+  // let button1 = document.querySelector(".signin-opt");
+
+  // button1.disabled = true;
+
+  // inputLogin.addEventListener("change", stateHandle);
+
+  // function stateHandle() {
+  //     if (document.querySelector(".inputSubLogin").value === "") {
+  //         button1.disabled = true; //button remains disabled
+  //     } else {
+  //         button1.disabled = false; //button is enabled
+  //     }
+  // }
+
+
+  let loginInput = $(".inputSubLogin");
+  let buttonSendOtp = $(".signin-opt");
+  buttonSendOtp.prop('disabled', true);
+
+  loginInput.keyup(function() {
+    console.log("change triggered")
+    let phno = "";
+    loginInput.each(function(index, element) {
+      phno += $(element).val();
+    });
+    if (phno.length == 10) {
+      buttonSendOtp.prop('disabled', false);
+    } else {
+      buttonSendOtp.prop('disabled', true);
+    }
+  });
+
+
+
+
+
+  $.ajaxSetup({
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    }
+  });
+
+  function getCodeBoxElement(name, index) {
+    return document.getElementById(name + index);
+  }
+
+  function onKeyUpEvent(name, index, event) {
+    var size = 9;
+    if (name == 'otpbox') {
+      size = 3;
+    }
+
+    // if(index == size)
+    // return;
+    const eventCode = event.which || event.keyCode;
+    if (getCodeBoxElement(name, index).value.length === 1) {
+      if (index <= size) {
+        if (index < 10)
+          getCodeBoxElement(name, index + 1).focus();
+      } else {
+        //getCodeBoxElement(name, index).blur();
+        // Submit code
+      }
+    }
+    if (eventCode === 8 && index !== 1) {
+      getCodeBoxElement(name, index - 1).focus();
+    }
+  }
+
+  function onFocusEvent(name, index) {
+    for (item = 1; item < index; item++) {
+      const currentElement = getCodeBoxElement(name, item);
+      if (!currentElement.value) {
+        currentElement.focus();
+        break;
+      }
+    }
+  }
+  var clearTime;
+
+  function timer(remaining) {
+    clearTimeout(clearTime);
+    let timerOn = true;
+    var m = Math.floor(remaining / 60);
+    var s = remaining % 60;
+
+    m = m < 10 ? '0' + m : m;
+    s = s < 10 ? '0' + s : s;
+    console.log("double");
+    // document.getElementById('timer').innerHTML = '(' + m + ':' + s + ')';
+    document.getElementById('timer').innerHTML = `${m} : ${s}`;
+    remaining -= 1;
+
+    if (remaining >= 0 && timerOn) {
+      clearTime = setTimeout(function() {
+        timer(remaining);
+      }, 1000);
+      return;
+    }
+
+    if (!timerOn) {
+      // Do validate stuff here
+      return;
+    }
+
+    // Do timeout stuff here
+    // document.getElementById("resend-otp-disabled").disabled = false;
+    document.getElementById("resend-otp-disabled").style.display = "none";
+    document.getElementById("timer").style.display = "none";
+    document.getElementById("resend-otp").style.display = '';
+  }
+
+  $('#otp-modal').on('shown', function() {
+    $(document).off('focusin.modal');
+  });
+
+  function submitOtpFunction(e, type) {
+    if (e.which == 13)
+      sendOTP(event, type);
+  }
+
+
+  function hideModal() {
+    $('.modal').modal('hide')
+  }
+  var mobile = '';
+
+  function sendOTP(event, type) {
+    console.log("SendOTP Clicked")
+    document.getElementById("resend-otp-disabled").style.display = '';
+    document.getElementById("resend-otp").style.display = "none";
+    event.preventDefault();
+
+    $("#signInNumber").html("");
+
+    console.log("type isssss", type);
+
+
+
+
+    var messageId = "";
+    if (type != 'resend') {
+      mobile = "";
+      for (var i = 1; i < 11; i++) {
+        if (type == 'signin') {
+          mobile = document.getElementById("sinmobilebox1").value;
+          console.log('signin mobile no', mobile)
+          if (!mobile || mobile.length != 10 || !mobile.match(/^[6-9]\d{9}$/gi)) {
+            console.log("Signin Error catched")
+            $("#signmobilenumbererror").removeClass("d-none");
+            return;
+          } else {
+            $("#signmobilenumbererror").addClass("d-none");
+          }
+        } else if (type == 'signup') {
+          console.log("It entered here in signup")
+          if (!document.getElementById("supname").value) {
+            $("#supnameerror").removeClass("d-none");
+            return;
+          } else {
+            $("#supnameerror").addClass("d-none");
+          }
+
+          let getMobileNumber = document.getElementById("mobilebox1").value;
+          if (!getMobileNumber || getMobileNumber.length != 10 || !getMobileNumber.match(/^[6-9]\d{9}$/gi)) {
+            $("#mobilenumbererror").removeClass("d-none");
+            return;
+          } else {
+            $("#mobilenumbererror").addClass("d-none");
+          }
+
+          if (!$('input:radio[name="fav_language"]').is(':checked')) {
+            $("#planningtostudy").show();
+            return;
+          } else {
+            $("#planningtostudy").hide();
+          }
+
+
+
+
+          // $("#myModal").modal('hide')
+          mobile = $("#mobilebox1").val();
+        } else if (type == 'preapprovalsignup') {
+          mobile = $("#mobile1").val();
+          if (mobile == undefined || mobile == '' || mobile == null) {
+            mobile = $("#mobilebox1").val();
+          }
+        } else if (type == 'partnerLead') {
+          mobile = $("#mobilebox1").val();
+
+        }
+      }
+
+    }
+    console.log("mobile-----", mobile);
+    // else {
+    //   console.log("event",event.target)
+    //   mobile = document.getElementById("mobilebox1").value;
+    // }
+
+
+
+    //Check if mobile is valid 
+    if (type == 'signin') {
+      messageId = "signinMobileValidation";
+      if (!mobile.match(/^[6-9]\d{9}$/gi)) {
+        $("#" + messageId).html("Please enter a valid mobile number")
+        return;
+      } else {
+        $("#otp_loader").show();
+        $("#" + messageId).html("");
+      }
+    } else if (type == 'signup')
+      console.log("It enterend here now")
+    $("#signup_loader").show();
+
+    var url = '/otplogin';
+    var data = "mobile=" + mobile + "&action=" + type;
+
+
+    $.ajax({
+      type: 'POST',
+      url: url,
+      dataType: "json",
+      data: data,
+      success: function(result) {
+
+        $("#otp_loader").hide();
+        $("#signup_loader").hide();
+
+        $(".signin-model").modal("show");
+        if (type != "'resend") {
+          $("#otp-modal").modal();
+          $('#otp-modal').on('shown.bs.modal', function() {
+            $(document).off('focusin.modal');
+          });
+        }
+
+        document.getElementById('otp-sent-number').innerHTML = mobile;
+        if (type != 'resend') {
+          $('.modal').modal('hide');
+          document.getElementById('sign-type').value = type;
+        }
+
+        // document.getElementById("resend-otp").disabled = true;
+        document.getElementById("timer").style.display = "inline";
+        timer(30);
+
+
+        if (type == 'signin') {
+          if (result['type'] == 'success') {
+            console.log("It entered in signin success")
+          } else {
+            return false;
+          }
+        } else if (type == 'signup') {
+          if (result['type'] == 'success') {
+            console.log("It entered in signup success")
+            // $("#sign-click-button").text("Sign Up");
+            function changeText(text) {
+              document.getElementById("sign-click-button").firstChild.data = text;
+            }
+            changeText('Sign Up');
+          } else {
+            return false;
+          }
+        }
+      },
+      error: function(xhr, textStatus, errorThrown) {
+        //alert('request failed');
+        var html = xhr.responseJSON.message;
+        $("#otp_loader").hide();
+        $("#signup_loader").hide();
+
+        if (type == "signup") {
+
+          // html +=" <span data-toggle='modal' onclick='hideModal();' data-target='.signin-otp-model' style='color:#3895d3'>Click here</span>";
+          $("#signupExist").html(html).show();
+        } else if (type == "signin") {
+
+          //html +=" Click here to <span data-toggle='modal' onclick='hideModal();' data-target='.sign-up-model' style='color:#3895d3'> Apply for loan</span>";
+          $("#signinMobileResp").html(html).show();
+        }
+
+
+      }
+    });
+  }
+
+  function submitRecievedOtp(e) {
+    if (e.which == 13)
+      authenticate();
+  }
+
+  function authenticate() {
+    var otp = '';
+    var signType = document.getElementById('sign-type').value;
+    for (var i = 1; i < 5; i++) {
+      otp = otp + $("#otpbox" + i).val();
+    }
+    console.log("Otp Length", otp.length);
+    console.log(signType);
+    if (otp.length == 4) {
+      // if(signType == 'signup' || signType == 'preapprovalsignup' || signType == 'partnerLead'){
+      //     console.log("block enter");
+      // login();
+      // document.getElementById('login_loader').style.display = "";
+      // document.getElementById("sign-click-button").disabled = true;
+      // }
+      console.log("Authentication Started");
+      if (signType == 'signup') {
+        signUp();
+      } else if (signType == 'signin') {
+        login();
+      } else if (signType == 'preapprovalsignup') {
+        preapprovalsignup();
+      } else if (signType == 'partnerLead') {
+        verifyOTP();
+      }
+    } else {
+      document.getElementById('wrong-otp-input-alert').style.display = "";
+      document.getElementById('login_loader').style.display = "none";
+      document.getElementById("sign-click-button").disabled = false;
+    }
+  }
+
+  function signUp() {
+    document.getElementById('login_loader').style.display = "";
+    document.getElementById("sign-click-button").disabled = true;
+    document.getElementById('wrong-otp-input-alert').style.display = "none";
+    var name = $("#supname").val();
+    var email = "";
+    var gclid = $("#gclid_field_signup").val();
+    var sign_up_url = $("#sign_up_url").val();
+    var mobile = $("#mobilebox1").val();
+    var productType = document.querySelector('input[name="fav_language"]:checked').value == "Abroad" ? 3 : 2;
+    // for(var i=1; i<11; i++){
+    //     mobile = mobile+$("#mobilebox"+i).val();
+    // }
+    var otp = '';
+    for (var i = 1; i < 5; i++) {
+      otp = otp + $("#otpbox" + i).val();
+    }
+    data = "mobile=" + mobile + "&otp=" + otp;
+    document.getElementById('wrong-otp-input-alert').style.display = "none";
+    $.ajax({
+      type: 'POST',
+      url: '/otpverify',
+      dataType: "json",
+      data: data,
+      success: function(result) {
+        console.log("mobile", mobile);
+        console.log("Otp Verifed:::--");
+        console.log("signup", result);
+        console.log("Gautam sign up", );
+
+        if (result['type'] == 'success') {
+          var url = '/sign-up';
+          var signUpData = "user_full_name=" + name + "&user_email_id=" + email + "&user_contact_no=" + mobile + "&signup_page_url=" + sign_up_url + "&gclid=" + gclid + "&productType=" + productType;
+
+          var urlBa = window.location.pathname;
+          var subSource = (urlBa == '/best-education-loan-2021') ? 'Education Loan 2021' : '';
+          if (subSource) signUpData += "&source=Campaign&subSource=" + subSource;
+
+          $.ajax({
+            type: 'POST',
+            url: url,
+            dataType: "json",
+            data: signUpData,
+            success: function(result) { //return false;
+              console.log("window.redirectUrl", window.redirectUrl);
+              console.log("Gautam1", result);
+              console.log("Gautam signUpData1", signUpData);
+              if (result['status'] == 'success') {
+                // if (window.redirectUrl != '' && window.redirectUrl != undefined) {
+                //   window.location.href = window.redirectUrl;
+                // } else {
+                //   window.location.href = "/customer-dashboard";
+                // }
+
+                ///
+
+                // code for datalayer
+
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({
+                  'event': 'signup_lead_created'
+                });
+
+                ///
+
+                window.location.href = result['redirectUrl'];
+                console.log("Gautam hey", result['redirectUrl']);
+              } else {
+                $('#login-err').removeClass('hide');
+                document.getElementById('login_loader').style.display = "none";
+                document.getElementById("sign-click-button").disabled = false;
+                return false;
+              }
+            }
+          });
+        } else {
+          $('#login-err').removeClass('hide');
+          document.getElementById('login_loader').style.display = "none";
+          document.getElementById("sign-click-button").disabled = false;
+          document.getElementById('wrong-otp-input-alert').style.display = "";
+          return false;
+        }
+      }
+    });
+  }
+
+  function login() {
+
+    document.getElementById('login_loader').style.display = "";
+    document.getElementById("sign-click-button").disabled = true;
+    document.getElementById('wrong-otp-input-alert').style.display = "none";
+
+    var mobile = '';
+    if (document.getElementById('sign-type').value == "signin") {
+      // for (var i = 1; i < 11; i++) {
+      mobile = mobile + $("#sinmobilebox1").val();
+      // }
+    } else mobile = $("#mobilebox1").val()
+
+    var otp = '';
+    for (var i = 1; i < 5; i++) {
+      otp = otp + $("#otpbox" + i).val();
+    }
+    data = "mobile=" + mobile + "&otp=" + otp;
+    document.getElementById('wrong-otp-input-alert').style.display = "none";
+    $.ajaxSetup({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      }
+    });
+    $.ajax({
+      type: 'POST',
+      url: '/otpverify',
+      dataType: "json",
+      data: data,
+      success: function(result) {
+        console.log("Gautam login", result)
+        if (result['type'] == 'success') {
+          var data = "&user_contact_no=" + mobile;
+          // var data="&user_contact_no="+$("#mobilebox1").val();
+          // var url = '/user-login';
+          var url = "/sign-up";
+          $.ajax({
+            type: 'POST',
+            url: url,
+            dataType: "json",
+            data: data,
+            success: function(result) {
+              console.log("login", result);
+              if (result['status'] == 'success') {
+                // if (window.redirectUrl != '' && window.redirectUrl != undefined) {
+                //   window.location.href = window.redirectUrl;
+                // } else {
+                //   window.location.href = "/customer-dashboard";
+                // }
+                window.location.href = result['redirectUrl'];
+                console.log("Gautam hey", result['redirectUrl']);
+              } else {
+                $('#login-err').removeClass('hide');
+                //snakbarMassage();
+                if (document.getElementById('sign-type').value == 'signin') {
+                  document.getElementById('login_loader').style.display = "none";
+                  document.getElementById("sign-click-button").disabled = false;
+                }
+                if (document.getElementById('sign-type').value == 'signup') {
+                  document.getElementById('login_loader').style.display = "";
+                  document.getElementById("sign-click-button").disabled = true;
+                }
+                return false;
+              }
+            }
+          });
+        } else {
+          $('#login-err').removeClass('hide');
+          document.getElementById('login_loader').style.display = "none";
+          document.getElementById("sign-click-button").disabled = false;
+          document.getElementById('wrong-otp-input-alert').style.display = "";
+          return false;
+        }
+      }
+    });
+  }
+</script>
+
+<script>
+  function callOrMail() {
+    if ($(window).width() >= 500) {
+      window.open("mailto:care@credenc.com");
+    } else {
+      window.open("tel:18001210057");
+    }
+  }
+</script>
+
+<script>
+  function getParam(p) {
+    var match = RegExp('[?&]' + p + '=([^&]*)').exec(window.location.search);
+    return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+  }
+
+  function getExpiryRecord(value) {
+    var expiryPeriod = 90 * 24 * 60 * 60 * 1000; // 90 day expiry in milliseconds
+
+    var expiryDate = new Date().getTime() + expiryPeriod;
+    return {
+      value: value,
+      expiryDate: expiryDate
+    };
+  }
+
+  function addGclid() {
+    var gclidParam = getParam('gclid');
+    var gclidFormFields = ['gclid_field_signup', 'gclid_field_signin', 'gclid_field_signup1'];
+    var gclidRecord = null;
+    var currGclidFormField;
+
+    var gclsrcParam = getParam('gclsrc');
+    var isGclsrcValid = !gclsrcParam || gclsrcParam.indexOf('aw') !== -1;
+
+    gclidFormFields.forEach(function(field) {
+      if (document.getElementById(field)) {
+        currGclidFormField = document.getElementById(field);
+      }
+    });
+
+    if (gclidParam && isGclsrcValid) {
+      gclidRecord = getExpiryRecord(gclidParam);
+      localStorage.setItem('gclid', JSON.stringify(gclidRecord));
+    }
+
+    var gclid = gclidRecord || JSON.parse(localStorage.getItem('gclid'));
+    var isGclidValid = gclid && new Date().getTime() < gclid.expiryDate;
+
+    gclidFormFields.forEach(function(field) {
+      if (document.getElementById(field)) {
+        if (document.getElementById(field) && isGclidValid) {
+          document.getElementById(field).value = gclid.value;
+        }
+      }
+    });
+  }
+
+  window.addEventListener('load', addGclid);
+</script>
+<!-- Bank Listing Model -->
+<div class="modal fade bank-listing-modal" tabindex="-1" data-backdrop="static" data-keyboard="false" role="dialog" aria-labelledby="SignupModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="">Bank List</h5>
+        <img class="close-icon" src="assets/images/icon/close-w.svg" />
+      </div>
+      <div class="modal-body">
+        <div class="row text-center">
+          <div class="col-6 col-md-3"><a href="varthana-education-loan.html"><img src="images/logo/bank/varthana.png.html" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="allahabad-bank-education-loan.html"><img src="images/logo/bank/allahabad_bank.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="andhra-bank-education-loan.html"><img src="images/logo/bank/andhra_bank.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="auxilo-education-loan.html"><img src="images/logo/bank/auxilo.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="avanse-education-loan.html"><img src="images/logo/bank/avanse.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="axis-bank-education-loan.html"><img src="images/logo/bank/axis_bank.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="bank-of-baroda-education-loan.html"><img src="images/logo/bank/bank_of_baroda.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="bank-of-india-education-loan.html"><img src="images/logo/bank/bank_of_india.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="bank-of-maharashtra-education-loan.html"><img src="images/logo/bank/bank_of_maharashtra.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="canara-bank-education-loan.html"><img src="images/logo/bank/canara_bank.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="central-bank-of-india-education-loan.html"><img src="images/logo/bank/central_bank_of_india.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="dena-bank-education-loan.html"><img src="images/logo/bank/dena_bank.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="hdfc-education-loan.html"><img src="images/logo/bank/hdfc_bank.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="credila-education-loan.html"><img src="images/logo/bank/hdfc_credila.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="icici-education-loan.html"><img src="images/logo/bank/icici_bank.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="idbi-education-loan.html"><img src="images/logo/bank/idbi_bank.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="incred-education-loan.html"><img src="images/logo/bank/incred.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="jk-bank-education-loan.html"><img src="images/logo/bank/j_and_k.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="obc-education-loan.html"><img src="images/logo/bank/oriental_bank_of_commerce.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="pnb-education-loan.html"><img src="images/logo/bank/punjab_national_bank.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="saraswat-bank-education-loan.html"><img src="images/logo/bank/saraswat_bank.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="sbi-education-loan.html"><img src="images/logo/bank/sbi.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="syndicate-bank-education-loan.html"><img src="images/logo/bank/syndicate_bank.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="uco-bank-education-loan.html"><img src="images/logo/bank/uco_bank.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="union-bank-of-india-education-loan.html"><img src="images/logo/bank/union_bank_of_india.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="united-bank-of-india-education-loan.html"><img src="images/logo/bank/united_bank_of_india.png" class="bank-logo" /></a></div>
+          <div class="col-6 col-md-3"><a href="vijaya-bank-education-loan.html"><img src="images/logo/bank/vijaya_bank.png" class="bank-logo" /></a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Financial Partners Model -->
+<div class="modal fade financial-partners-modal" tabindex="-1" data-backdrop="static" data-keyboard="false" role="dialog" aria-labelledby="SignupModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-md" role="document">
+    <div class="modal-content financial">
+      <div class="modal-header">
+        <h5 class="modal-title" id="">Lending Partners</h5>
+        <img class="close-icon" data-dismiss="modal" aria-label="Close" src="assets/images/icon/close-w.svg" />
+      </div>
+      <div class="modal-body">
+        <!-- <div class="row text-center">
+		            <div class="col-6 col-md-4 partner-wrap"><img src="/images/logo/avanse.jpg" class="partners-logo" /></div>
+                    <div class="col-6 col-md-4 partner-wrap"><img src="/images/logo/tata_capital.png" class="partners-logo" /></div>
+                    <div class="col-6 col-md-4 partner-wrap"><img src="/images/logo/dhan_varsha.png" class="partners-logo" /></div>
+                    
+                </div> -->
+        <table class="GeneratedTable">
+          <thead>
+          <tr>
+              <th>Lender</th>
+              <th>Name</th>
+              <th>Interest Rates Offered*</th>
+              <th>Contact Details</th>
+              <th>Recovery Practices</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><img src="assets/img/lendingpartners/CIFL.png" width="160" height="80"></img></td>
+              <td>Capital India Finance Limited <br > <br > Link: https://www.capitalindia.com/</td>
+              <td>10% to 25%</td>
+              <td>Email id: grievance@capitalindia.com<br > <br >Contact No.: +91-11-49546000</td>
+              <td>Tele calling by In-house team, followed by field visits from Internal teams <br> (as required)</td>
+            </tr>
+            <tr>
+              <td><img src="assets/img/lendingpartners/CIHL.png" width="160" height="80"></img></td>
+              <td>Capital India Home Loans Limited</td>
+              <td>15% to 25%</td>
+              <td>Tele calling by In-house team, followed by field visits from Internal teams <br> (as required)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div><div class="loading-cover" id="loading-filter" style="display: none">
+    <div class="center">
+        <img alt="" src="images/loading.gif" />
+    </div>
+</div>
+
+
+    <script src="assets/production/js/layout/layoutnew.min.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-107667447-1"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'UA-107667447-1');
+          $(document).ready(function(){
+
+            $(".apply").click(function(){
+
+
+             email_id =   $('#user_email_id_loan').val();
+             mobile_no =   $('#user_contact_no_loan').val();
+             fullname =   $('#user_full_name_loan').val();
+	      var url = window.location.href;
+              var data="user_full_name="+fullname+"&user_email_id="+email_id+"&user_contact_no="+mobile_no;
+	      var subSource = (url == '/best-education-loan-2021') ? 'Education Loan 2021' : '';
+              if(subSource) data += "&source=Campaign&subSource="+subSource;
+               url='/sign-up';
+
+                $.ajax({
+                    type: 'POST',
+                    url: url,
+                    dataType: "json",
+                    data: data,
+                    success:function(result){
+
+                      if (result['status']=='success') {
+                        console.log("here");
+                        window.location.href="/loan-apply";
+                      }
+                      else{
+                          alert('error occured');
+                      }
+
+
+                    }
+
+                });
+
+
+
+               return false;
+            });
+          });
+      </script>
+      <script src="js/counter-num.js"></script>
+<script type="text/javascript">
+
+var urlParams = new URLSearchParams(window.location.search);
+if(urlParams.get("utm_source") == "qr"){
+    $('#sign-up-modal').modal("show");
+}
+
+    var myLazyLoad = new LazyLoad();
+    
+    new SmartBanner({
+        daysHidden: 10,   // days to hide banner after close button is clicked (defaults to 15)
+        daysReminder: 10, // days to hide banner after "VIEW" button is clicked (defaults to 90)
+        appStoreLanguage: 'us', // language code for the App Store (defaults to user's browser language)
+        title: 'Credenc App',
+        author: '',
+        button: 'VIEW',
+        store: {
+          //ios: 'On the App Store',
+          android: 'In Google Play',
+         // windows: 'In Windows store'
+        },
+        price: {
+          android: 'FREE',
+        }
+        , theme: 'android' // put platform type ('ios', 'android', etc.) here to force single theme on all device
+        , icon: '/assets/img/common/app-download-logo.png' // full path to icon image if not using website icon image
+        // , force: 'ios' // Uncomment for platform emulation
+    });
+</script>
+	    </footer>
+	<script>
+/*      function initFreshChat() {
+        window.fcWidget.init({
+          token: "def5ac83-d2b8-4462-8c7c-fb145f888f5a",
+          host: "https://wchat.freshchat.com"
+        });
+      }
+      function initialize(i,t){var 
+e;i.getElementById(t)?initFreshChat():((e=i.createElement("script")).id=t,e.async=!0,e.src="https://wchat.freshchat.com/js/widget.js",e.onload=initFreshChat,i.head.appendChild(e))}function 
+initiateCall(){initialize(document,"freshchat-js-sdk")}window.addEventListener?window.addEventListener("load",initiateCall,!1):window.attachEvent("load",initiateCall,!1);
+  */  </script>
+  <!-- <script type="text/javascript">
+(function(w, d, s, u) {
+w.SitChat = function(c) { w.SitChat._.push(c) }; w.SitChat._ = []; w.SitChat.url = u;
+var h = d.getElementsByTagName(s)[0], j = d.createElement(s);
+j.async = true; j.src = 'https://credenc.interchannel.in/livechat/sit-livechat.min.js?_=201903270000';
+h.parentNode.insertBefore(j, h);
+})(window, document, 'script', `https://credenc.interchannel.in/livechat?cookies=${decodeURIComponent(document.cookie)}`);
+</script> -->
+<!-- <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script> -->
+<script type="text/javascript" src="js/slick.min.js"></script>
+
+  </body>
+</html>

@@ -1,0 +1,29 @@
+<svg width="92" height="86" viewBox="0 0 92 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_d)">
+<path d="M36.3143 1H66.9428C74.8484 1 81.2571 7.40873 81.2571 15.3143C81.2571 23.2198 74.8484 29.6286 66.9429 29.6286H36.3143C28.4087 29.6286 22 23.2198 22 15.3143C22 7.40873 28.4087 1 36.3143 1Z" stroke="#3895D3" stroke-width="2"/>
+<rect x="34.6121" y="14.7906" width="1.91429" height="2.22515" fill="#3895D3"/>
+<rect x="38.6958" y="12.5651" width="1.91429" height="6.67546" fill="#3895D3"/>
+<rect x="42.7805" y="8.11487" width="1.91429" height="15.5761" fill="#3895D3"/>
+<rect x="46.8633" y="12.5651" width="1.91429" height="6.67546" fill="#3895D3"/>
+<rect x="50.948" y="10.34" width="1.91429" height="11.1258" fill="#3895D3"/>
+<rect x="55.0317" y="5.89001" width="1.91429" height="20.0264" fill="#3895D3"/>
+<rect x="59.1155" y="12.5651" width="1.91429" height="6.67546" fill="#3895D3"/>
+<rect x="63.1992" y="10.34" width="1.91429" height="11.1258" fill="#3895D3"/>
+<rect x="67.283" y="14.7906" width="1.91429" height="2.22515" fill="#3895D3"/>
+<path d="M21.2 40.4642C21.2 43.336 18.8719 45.6642 16 45.6642C13.1282 45.6642 10.8 43.336 10.8 40.4642C10.8 37.5923 13.1282 35.2642 16 35.2642C18.8719 35.2642 21.2 37.5923 21.2 40.4642Z" stroke="#3895D3" stroke-width="4"/>
+<path d="M12 51.2642H20C23.3137 51.2642 26 53.9505 26 57.2642V63.2642H6V57.2642C6 53.9505 8.68629 51.2642 12 51.2642Z" stroke="#3895D3" stroke-width="4"/>
+<path d="M78.2533 43.221C78.2533 47.6173 74.6894 51.1813 70.293 51.1813C65.8967 51.1813 62.3328 47.6173 62.3328 43.221C62.3328 38.8247 65.8967 35.2607 70.293 35.2607C74.6894 35.2607 78.2533 38.8247 78.2533 43.221Z" stroke="#3895D3" stroke-width="4"/>
+<path d="M60.5859 57.3947H80.0002C83.3139 57.3947 86.0002 60.0809 86.0002 63.3947V75.5286H54.5859V63.3947C54.5859 60.0809 57.2722 57.3947 60.5859 57.3947Z" stroke="#3895D3" stroke-width="4"/>
+</g>
+<defs>
+<filter id="filter0_d" x="0" y="0" width="92.0002" height="85.5286" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="2"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+</filter>
+</defs>
+</svg>

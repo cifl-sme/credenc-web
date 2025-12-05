@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 26.1.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 300 300" style="enable-background:new 0 0 300 300;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:url(#Rectangle_729_00000147909616045190597240000015280482537679752611_);}
+	.st1{clip-path:url(#SVGID_00000167359490317774850260000000811002796165311372_);}
+	.st2{fill:#FFFFFF;}
+</style>
+<g>
+	
+		<linearGradient id="Rectangle_729_00000155143868066781789950000012378379270719738513_" gradientUnits="userSpaceOnUse" x1="-807.6088" y1="690.0593" x2="-806.9929" y2="689.5403" gradientTransform="matrix(300 0 0 -300 242386.8125 207129.1562)">
+		<stop  offset="0" style="stop-color:#6125D6"/>
+		<stop  offset="1" style="stop-color:#006BE6"/>
+	</linearGradient>
+	<path id="Rectangle_729" style="fill:url(#Rectangle_729_00000155143868066781789950000012378379270719738513_);" d="M37,0h226
+		c20.4,0,37,16.6,37,37v226c0,20.4-16.6,37-37,37H37c-20.4,0-37-16.6-37-37V37C0,16.6,16.6,0,37,0z"/>
+	<g id="Group_1332" transform="translate(53.307 83.584)">
+		<g>
+			<defs>
+				<rect id="SVGID_1_" x="-6.3" y="0" width="206" height="132.8"/>
+			</defs>
+			<clipPath id="SVGID_00000154387338132956264770000011702511019503639969_">
+				<use xlink:href="#SVGID_1_"  style="overflow:visible;"/>
+			</clipPath>
+			<g id="Group_1331" style="clip-path:url(#SVGID_00000154387338132956264770000011702511019503639969_);">
+				<path id="Path_516" class="st2" d="M28.7,83.3c0,3.1-2.5,5.6-5.6,5.6c-3.1,0-5.6-2.5-5.6-5.6c0-3.1,2.5-5.6,5.6-5.6c0,0,0,0,0,0
+					C26.2,77.7,28.7,80.2,28.7,83.3C28.7,83.3,28.7,83.3,28.7,83.3 M23.1,75.2c0.5,0,1.1,0.1,1.6,0.2V55.9l-3.1-1.2v20.7
+					C22,75.3,22.6,75.2,23.1,75.2 M25.5,90.9c-1.5,0.6-3.2,0.6-4.8,0c-1.4,2.2-2.2,4.7-2.3,7.3L16,132.8l0.2,0
+					c3.9-3.5,9.8-3.5,13.8,0l0.2,0c-0.8-11.5-1.6-23.1-2.4-34.6C27.6,95.6,26.8,93.1,25.5,90.9 M21.7,49.1l-28-10.5L96.7,0l103,38.6
+					l-103,38.6L28.5,51.7l68.2-26.1v-5.2L21.7,49.1z M37,61.8v39.4c36.4,23.1,82.9,23.1,119.4,0V61.8L96.7,84.2L37,61.8z"/>
+			</g>
+		</g>
+	</g>
+</g>
+</svg>
